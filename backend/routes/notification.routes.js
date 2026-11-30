@@ -9,6 +9,7 @@ import { emitRealtimeSync } from '../utils/socketEmitter.js';
 import { getAdminManagedPropertyIds, isAllowedForSuperAdminNotification, purgeGuestAccountDeletionNotifications, checkAndNotifySubscriptionExpiry } from '../utils/notification.helper.js';
 import { findPropertySafely } from '../utils/propertyCache.js';
 import { sendPushToTokens } from '../services/fcm.service.js';
+import { findGuestBookings } from '../utils/bookingHelper.js';
 
 const router = express.Router();
 
@@ -20,22 +21,10 @@ const buildGuestNotificationQueryBundle = async (user) => {
   const userId = user.id || user._id;
   const uIdStr = String(userId || '');
   const userEmail = (user?.email || '').toLowerCase().trim();
-  const userPhone = (user?.mobile || user?.phone || '').trim();
-  const userName = (user?.name || '').trim();
-
-  const bQuery = [
-    { guestId: userId },
-    { guestId: uIdStr },
-    { userId: userId },
-    { userId: uIdStr }
-  ];
-  if (userEmail) bQuery.push({ email: userEmail }, { guestEmail: userEmail });
-  if (userPhone) bQuery.push({ phone: userPhone }, { guestPhone: userPhone });
-  if (userName) bQuery.push({ guest: userName }, { guestName: userName });
 
   let guestBookings = [];
   try {
-    guestBookings = await Booking.find({ $or: bQuery }).lean();
+    guestBookings = await findGuestBookings(Booking, user);
   } catch (_) {}
 
   const myBookingIds = new Set();
@@ -52,7 +41,6 @@ const buildGuestNotificationQueryBundle = async (user) => {
     { userId: user._id }
   ];
   if (userEmail) guestQueries.push({ userId: userEmail });
-  if (userPhone) guestQueries.push({ userId: userPhone });
 
   for (const b of guestBookings) {
     const bId = b.bookingId || String(b._id) || b.id;
@@ -113,8 +101,7 @@ const filterAndDeduplicateGuestList = (list, userId, user, myBookingIds) => {
     // 2. Determine recipient identity matching
     const notifUserId = item.userId ? String(item.userId).trim().toLowerCase() : '';
     const isExplicitlyForMe = notifUserId === userIdStr ||
-                              (userEmail && notifUserId === userEmail) ||
-                              (userPhone && notifUserId === userPhone);
+                              (userEmail && notifUserId === userEmail);
 
     const isBroadcast = notifUserId === '' ||
                         notifUserId === 'null' ||

@@ -293,7 +293,49 @@ class BookingInstance {
   }
 }
 
+const matchFieldCondition = (fieldVal, cond) => {
+  if (cond && typeof cond === 'object' && !(cond instanceof RegExp)) {
+    if ('$exists' in cond) {
+      const exists = fieldVal !== undefined && fieldVal !== null;
+      if (Boolean(cond.$exists) !== exists) return false;
+    }
+    if ('$in' in cond && Array.isArray(cond.$in)) {
+      if (!cond.$in.some(v => v === fieldVal || String(v ?? '') === String(fieldVal ?? ''))) return false;
+    }
+    if ('$nin' in cond && Array.isArray(cond.$nin)) {
+      if (cond.$nin.some(v => v === fieldVal || String(v ?? '') === String(fieldVal ?? ''))) return false;
+    }
+    if ('$ne' in cond) {
+      if (fieldVal === cond.$ne) return false;
+    }
+    if ('$gt' in cond) {
+      if (!(Number(fieldVal || 0) > Number(cond.$gt))) return false;
+    }
+    if ('$regex' in cond) {
+      const reg = cond.$regex instanceof RegExp
+        ? cond.$regex
+        : new RegExp(cond.$regex, cond.$options || 'i');
+      if (!reg.test(String(fieldVal || ''))) return false;
+    }
+    return true;
+  }
+  if (cond instanceof RegExp) {
+    return cond.test(String(fieldVal || ''));
+  }
+  if (cond === null || cond === '') {
+    return fieldVal === cond;
+  }
+  return String(fieldVal ?? '') === String(cond);
+};
+
 const matchBookingQuery = (b, query = {}) => {
+  if (query._id === null) return false;
+  if (query.$and && Array.isArray(query.$and)) {
+    if (!query.$and.every(subQ => matchBookingQuery(b, subQ))) return false;
+  }
+  if (query.$or && Array.isArray(query.$or)) {
+    if (!query.$or.some(subQ => matchBookingQuery(b, subQ))) return false;
+  }
   if (query.propertyId && query.propertyId !== 'all') {
     if (typeof query.propertyId === 'object' && query.propertyId.$in && Array.isArray(query.propertyId.$in)) {
       if (!query.propertyId.$in.includes(b.propertyId) && !query.propertyId.$in.includes(b.hotelId)) return false;
@@ -308,39 +350,34 @@ const matchBookingQuery = (b, query = {}) => {
       return false;
     }
   }
-  if (query.guestId && b.guestId !== query.guestId) return false;
-  if (query.status) {
-    if (typeof query.status === 'object') {
-      if (query.status.$nin && Array.isArray(query.status.$nin) && query.status.$nin.includes(b.status)) return false;
-      if (query.status.$in && Array.isArray(query.status.$in) && !query.status.$in.includes(b.status)) return false;
-      if (query.status.$ne && b.status === query.status.$ne) return false;
-    } else if (b.status !== query.status) {
+  if ('guestId' in query && !matchFieldCondition(b.guestId, query.guestId)) return false;
+  if ('userId' in query && !matchFieldCondition(b.userId, query.userId)) return false;
+  if ('status' in query && !matchFieldCondition(b.status, query.status)) return false;
+  if ('balance' in query && !matchFieldCondition(b.balance, query.balance)) return false;
+  if ('bookingId' in query && !matchFieldCondition(b.bookingId, query.bookingId)) return false;
+  if ('email' in query) {
+    if (typeof query.email === 'string') {
+      if (String(b.email || '').toLowerCase() !== query.email.toLowerCase()) return false;
+    } else if (!matchFieldCondition(b.email, query.email)) {
       return false;
     }
   }
-  if (query.email) {
-    if (query.email instanceof RegExp) {
-      if (!query.email.test(b.email || '')) return false;
-    } else if (typeof query.email === 'object' && query.email.$regex) {
-      const reg = new RegExp(query.email.$regex, query.email.$options || 'i');
-      if (!reg.test(b.email || '')) return false;
-    } else if (String(b.email || '').toLowerCase() !== String(query.email).toLowerCase()) {
+  if ('guestEmail' in query) {
+    if (typeof query.guestEmail === 'string') {
+      if (String(b.guestEmail || '').toLowerCase() !== query.guestEmail.toLowerCase()) return false;
+    } else if (!matchFieldCondition(b.guestEmail, query.guestEmail)) {
       return false;
     }
   }
-  if (query.phone) {
-    if (query.phone instanceof RegExp) {
-      if (!query.phone.test(b.phone || '')) return false;
-    } else if (typeof query.phone === 'object' && query.phone.$regex) {
-      const reg = new RegExp(query.phone.$regex, query.phone.$options || 'i');
-      if (!reg.test(b.phone || '')) return false;
-    } else if (String(b.phone || '').replace(/[^0-9]/g, '') !== String(query.phone).replace(/[^0-9]/g, '')) {
-      return false;
+  for (const phoneKey of ['phone', 'guestPhone', 'guestMobile']) {
+    if (phoneKey in query) {
+      const cond = query[phoneKey];
+      if (typeof cond === 'string') {
+        if (String(b[phoneKey] || '').replace(/[^0-9]/g, '') !== cond.replace(/[^0-9]/g, '')) return false;
+      } else if (!matchFieldCondition(b[phoneKey], cond)) {
+        return false;
+      }
     }
-  }
-  if (query.$or && Array.isArray(query.$or)) {
-    const matched = query.$or.some(subQ => matchBookingQuery(b, subQ));
-    if (!matched) return false;
   }
   return true;
 };

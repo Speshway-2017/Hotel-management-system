@@ -24,26 +24,16 @@ import {
 import { sendSuccess, sendError } from '../utils/response.js';
 import { findPropertySafely } from '../utils/propertyCache.js';
 import { processAutoCheckouts } from '../services/autoCheckout.service.js';
-import { buildBookingLookupQuery } from '../utils/bookingHelper.js';
+import {
+  buildBookingLookupQuery,
+  isGuestBookingOwner,
+  buildGuestBookingQuery,
+  findGuestBookings,
+  buildGuestFeedbackQuery
+} from '../utils/bookingHelper.js';
 import { validatePhone } from '../utils/validator.js';
 
 const router = express.Router();
-
-const isGuestBookingOwner = (booking, user) => {
-  if (!booking || !user) return false;
-  if (user.role === 'super-admin') return true;
-  const userId = String(user._id || user.id || '');
-  const userEmail = String(user.email || '').toLowerCase().trim();
-  const userPhone = String(user.mobile || user.phone || '').replace(/\D/g, '').slice(-10);
-  const bEmail = String(booking.email || booking.guestEmail || '').toLowerCase().trim();
-  const bPhone = String(booking.phone || booking.guestPhone || '').replace(/\D/g, '').slice(-10);
-  return (
-    (booking.guestId && String(booking.guestId) === userId) ||
-    (booking.userId && String(booking.userId) === userId) ||
-    (userEmail && bEmail && bEmail === userEmail) ||
-    (userPhone.length >= 10 && bPhone === userPhone)
-  );
-};
 
 const guestAuth = async (req, res, next) => {
   try {
@@ -235,55 +225,7 @@ export const getBookingEffectiveAmounts = (b) => {
   return { totalAmount, originalAmount, discountAmount, couponCode: b.couponCode || null };
 };
 
-export const buildGuestBookingQuery = (user, req) => {
-  const userId = user._id || user.id;
-  const userIdStr = String(userId || '');
-  const userEmail = (user?.email || '').trim();
-  const userPhone = (user?.mobile || user?.phone || '').trim();
-  const userName = (user?.name || '').trim();
-
-  const query = [
-    { guestId: userId },
-    { guestId: userIdStr },
-    { userId: userId },
-    { userId: userIdStr }
-  ];
-
-  if (userEmail) {
-    const escapedEmail = userEmail.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    query.push({ email: { $regex: new RegExp(`^${escapedEmail}$`, 'i') } });
-    query.push({ guestEmail: { $regex: new RegExp(`^${escapedEmail}$`, 'i') } });
-  }
-
-  if (userName) {
-    const escapedName = userName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    query.push({ guest: { $regex: new RegExp(`^${escapedName}$`, 'i') } });
-    query.push({ guestName: { $regex: new RegExp(`^${escapedName}$`, 'i') } });
-  }
-
-  if (userPhone) {
-    query.push({ phone: userPhone });
-    query.push({ guestPhone: userPhone });
-    const digitsOnly = userPhone.replace(/[^0-9]/g, '');
-    if (digitsOnly.length >= 7) {
-      query.push({ phone: { $regex: digitsOnly.slice(-10) } });
-      query.push({ guestPhone: { $regex: digitsOnly.slice(-10) } });
-    }
-  }
-
-  // Only filter by property if explicitly requested via query parameter and not 'all'
-  const explicitPropId = req?.query?.propertyId || req?.headers?.['x-property-id'];
-  if (explicitPropId && explicitPropId !== 'all') {
-    return {
-      $and: [
-        { $or: query },
-        { $or: [{ propertyId: explicitPropId }, { hotelId: explicitPropId }] }
-      ]
-    };
-  }
-
-  return { $or: query };
-};
+export { buildGuestBookingQuery };
 
 router.get('/bookings', async (req, res) => {
   try {
@@ -291,18 +233,10 @@ router.get('/bookings', async (req, res) => {
     const properties = await Property.find({});
     const userId = req.user._id || req.user.id;
 
-    const bookingQuery = buildGuestBookingQuery(req.user, req);
-
-    const bookings = await Booking.find(bookingQuery).sort({ createdAt: -1 });
+    const bookings = await findGuestBookings(Booking, req.user, req);
 
     // Fetch existing feedbacks to mark which bookings already have feedback
-    const feedbackQuery = [];
-    if (userId) feedbackQuery.push({ userId });
-    if (req.user?.email) feedbackQuery.push({ guestEmail: req.user.email });
-    if (req.user?.mobile) feedbackQuery.push({ guestPhone: req.user.mobile });
-    if (req.user?.name) feedbackQuery.push({ guestName: req.user.name });
-
-    const feedbacks = await Feedback.find(feedbackQuery.length > 0 ? { $or: feedbackQuery } : {}).lean();
+    const feedbacks = await Feedback.find(buildGuestFeedbackQuery(req.user)).lean();
     const feedbackMap = new Map();
     feedbacks.forEach(f => {
       if (f.bookingId) {
@@ -408,17 +342,9 @@ router.get('/dashboard', async (req, res) => {
     const properties = await Property.find({});
     const userId = req.user._id || req.user.id;
 
-    const bookingQuery = buildGuestBookingQuery(req.user, req);
+    const bookings = await findGuestBookings(Booking, req.user, req);
 
-    const bookings = await Booking.find(bookingQuery).sort({ createdAt: -1 });
-
-    const feedbackQuery = [];
-    if (userId) feedbackQuery.push({ userId });
-    if (req.user?.email) feedbackQuery.push({ guestEmail: req.user.email });
-    if (req.user?.mobile) feedbackQuery.push({ guestPhone: req.user.mobile });
-    if (req.user?.name) feedbackQuery.push({ guestName: req.user.name });
-
-    const feedbacks = await Feedback.find(feedbackQuery.length > 0 ? { $or: feedbackQuery } : {}).lean();
+    const feedbacks = await Feedback.find(buildGuestFeedbackQuery(req.user)).lean();
     const feedbackMap = new Map();
     feedbacks.forEach(f => {
       if (f.bookingId) {
@@ -503,9 +429,7 @@ router.get('/folio', async (req, res) => {
     const properties = await Property.find({});
     const userId = req.user._id || req.user.id;
 
-    const bookingQuery = buildGuestBookingQuery(req.user, req);
-
-    const bookings = await Booking.find(bookingQuery).sort({ createdAt: -1 });
+    const bookings = await findGuestBookings(Booking, req.user, req);
 
     const folios = bookings.map(b => {
       const prop = properties.find(p => p._id === b.propertyId || p.id === b.propertyId || p._id === b.hotelId);
@@ -589,19 +513,7 @@ router.get('/folio', async (req, res) => {
 // GET /api/v1/guest/feedback
 router.get('/feedback', async (req, res) => {
   try {
-    const userId = req.user?._id || req.user?.id;
-    const userMobile = req.user?.mobile || '';
-    const userName = req.user?.name || '';
-    const userEmail = req.user?.email || '';
-
-    const query = [];
-    if (userId) query.push({ userId: String(userId) });
-    if (userId) query.push({ userId: userId });
-    if (userName) query.push({ guestName: userName });
-    if (userMobile) query.push({ guestPhone: userMobile });
-    if (userEmail) query.push({ guestEmail: userEmail });
-
-    const feedbacks = await Feedback.find(query.length > 0 ? { $or: query } : { guestEmail: '__none__' }).sort({ createdAt: -1 });
+    const feedbacks = await Feedback.find(buildGuestFeedbackQuery(req.user)).sort({ createdAt: -1 });
 
     return sendSuccess(res, 200, feedbacks, 'Guest feedback retrieved successfully from MongoDB');
   } catch (error) {
@@ -644,8 +556,9 @@ router.post('/feedback', async (req, res) => {
     let matchedBooking = null;
     if (effectiveBookingId) {
       const bQuery = buildBookingLookupQuery(effectiveBookingId);
-      matchedBooking = await Booking.findOne(bQuery);
-      if (matchedBooking) {
+      const candidateBooking = await Booking.findOne(bQuery);
+      if (candidateBooking && isGuestBookingOwner(candidateBooking, req.user)) {
+        matchedBooking = candidateBooking;
         propertyId = matchedBooking.propertyId || 'HS-9HQ8P';
         room = matchedBooking.roomNumber || (matchedBooking.room ? String(matchedBooking.room).match(/\b\d{3,4}\b/)?.[0] || matchedBooking.room.split(' ')[0] : '101');
         roomType = matchedBooking.roomType || (matchedBooking.room && matchedBooking.room.includes('·') ? matchedBooking.room.split('·')[1]?.trim() : (matchedBooking.room || 'Standard Room'));
@@ -992,17 +905,8 @@ const syncGuestBookingNotifications = async (user) => {
   lastGuestSyncMap.set(userKey, now);
 
   try {
-    const userEmail = user.email;
-    const userPhone = user.mobile || user.phone;
-    const userName = user.name;
-
-    const bQuery = [{ guestId: userId }, { guestId: String(userId) }];
-    if (userEmail) bQuery.push({ email: userEmail }, { guestEmail: userEmail });
-    if (userPhone) bQuery.push({ phone: userPhone }, { guestPhone: userPhone });
-    if (userName) bQuery.push({ guest: userName }, { guestName: userName });
-
     const [guestBookings, existingNotifs] = await Promise.all([
-      Booking.find({ $or: bQuery }).lean(),
+      findGuestBookings(Booking, user),
       Notification.find({ userId: String(userId) }, { message: 1, title: 1 }).lean()
     ]);
 
@@ -1155,19 +1059,9 @@ router.get('/notifications', async (req, res) => {
     } catch (_) {}
 
     // 1. Collect all bookings for this guest
-    const bQuery = [
-      { guestId: userId },
-      { guestId: userIdStr },
-      { userId: userId },
-      { userId: userIdStr }
-    ];
-    if (userEmail) bQuery.push({ email: userEmail }, { guestEmail: userEmail });
-    if (userPhone) bQuery.push({ phone: userPhone }, { guestPhone: userPhone });
-    if (userName) bQuery.push({ guest: userName }, { guestName: userName });
-
     let guestBookings = [];
     try {
-      guestBookings = await Booking.find({ $or: bQuery }).lean();
+      guestBookings = await findGuestBookings(Booking, req.user);
     } catch (_) {}
 
     const myBookingIds = new Set();
@@ -1186,7 +1080,6 @@ router.get('/notifications', async (req, res) => {
       guestQueries.push({ userId: new mongoose.Types.ObjectId(userId) });
     }
     if (userEmail) guestQueries.push({ userId: userEmail });
-    if (userPhone) guestQueries.push({ userId: userPhone });
 
     for (const b of guestBookings) {
       const bId = b.bookingId || String(b._id) || b.id;
@@ -1237,8 +1130,7 @@ router.get('/notifications', async (req, res) => {
 
       const notifUserId = n.userId ? String(n.userId).trim().toLowerCase() : '';
       const isExplicitlyForMe = notifUserId === userIdStr.toLowerCase() ||
-                                (userEmail && notifUserId === userEmail) ||
-                                (userPhone && notifUserId === userPhone.toLowerCase());
+                                (userEmail && notifUserId === userEmail);
 
       const isBroadcast = notifUserId === '' ||
                           notifUserId === 'null' ||
@@ -1422,19 +1314,9 @@ const handleMarkAllGuestNotificationsRead = async (req, res) => {
       { userId: userIdStr }
     ];
     if (userEmail) notifQuery.push({ userId: userEmail });
-    if (userPhone) notifQuery.push({ userId: userPhone });
 
     try {
-      const bQuery = [
-        { guestId: userId },
-        { guestId: userIdStr },
-        { userId: userId },
-        { userId: userIdStr }
-      ];
-      if (userEmail) bQuery.push({ email: userEmail }, { guestEmail: userEmail });
-      if (userPhone) bQuery.push({ phone: userPhone }, { guestPhone: userPhone });
-      if (userName) bQuery.push({ guest: userName }, { guestName: userName });
-      const guestBookings = await Booking.find({ $or: bQuery }).lean();
+      const guestBookings = await findGuestBookings(Booking, req.user);
       for (const b of guestBookings) {
         const bId = b.bookingId || String(b._id) || b.id;
         if (bId) {
@@ -1485,19 +1367,9 @@ router.get('/notifications/unread-count', async (req, res) => {
     const userPhone = (req.user?.mobile || req.user?.phone || '').trim();
     const userName = (req.user?.name || '').trim();
 
-    const bQuery = [
-      { guestId: userId },
-      { guestId: userIdStr },
-      { userId: userId },
-      { userId: userIdStr }
-    ];
-    if (userEmail) bQuery.push({ email: userEmail }, { guestEmail: userEmail });
-    if (userPhone) bQuery.push({ phone: userPhone }, { guestPhone: userPhone });
-    if (userName) bQuery.push({ guest: userName }, { guestName: userName });
-
     let guestBookings = [];
     try {
-      guestBookings = await Booking.find({ $or: bQuery }).lean();
+      guestBookings = await findGuestBookings(Booking, req.user);
     } catch (_) {}
 
     const myBookingIds = new Set();
@@ -1512,7 +1384,6 @@ router.get('/notifications/unread-count', async (req, res) => {
       { userId: userIdStr }
     ];
     if (userEmail) guestQueries.push({ userId: userEmail });
-    if (userPhone) guestQueries.push({ userId: userPhone });
 
     for (const b of guestBookings) {
       const bId = b.bookingId || String(b._id) || b.id;
@@ -1560,8 +1431,7 @@ router.get('/notifications/unread-count', async (req, res) => {
 
       const notifUserId = n.userId ? String(n.userId).trim().toLowerCase() : '';
       const isExplicitlyForMe = notifUserId === userIdStr.toLowerCase() ||
-                                (userEmail && notifUserId === userEmail) ||
-                                (userPhone && notifUserId === userPhone.toLowerCase());
+                                (userEmail && notifUserId === userEmail);
 
       const refMatches = combined.match(/Ref:\s*#?([A-Za-z0-9-]+)/gi) || [];
       const bkMatches = combined.match(/\b(BK-[A-Za-z0-9-]+)\b/gi) || [];
@@ -1795,11 +1665,8 @@ const handleGuestRefundRequest = async (req, res) => {
     }
 
     if (!booking) {
-      const userId = req.user?._id || req.user?.id;
-      const query = [{ guestId: userId }];
-      if (req.user?.email) query.push({ email: req.user.email });
-      if (req.user?.mobile) query.push({ phone: req.user.mobile });
-      booking = await Booking.findOne({ $or: query }).sort({ createdAt: -1 });
+      const ownBookings = await findGuestBookings(Booking, req.user);
+      booking = ownBookings[0] || null;
     }
 
     if (!booking) {
@@ -1952,14 +1819,10 @@ const handleGuestRefundRequest = async (req, res) => {
 // Get guest refund requests history
 const handleGetGuestRefundRequests = async (req, res) => {
   try {
-    const bookingQuery = buildGuestBookingQuery(req.user, req);
-
-    const bookingsWithRefund = await Booking.find({
-      $and: [
-        bookingQuery,
-        { refundRequest: { $exists: true, $ne: null } }
-      ]
-    }).sort({ 'refundRequest.requestedAt': -1 });
+    const ownBookings = await findGuestBookings(Booking, req.user, req);
+    const bookingsWithRefund = ownBookings
+      .filter((b) => Boolean(b.refundRequest))
+      .sort((a, b) => new Date(b.refundRequest?.requestedAt || 0) - new Date(a.refundRequest?.requestedAt || 0));
 
     const list = bookingsWithRefund.map(b => ({
       bookingId: b.bookingId || b._id,
@@ -1983,6 +1846,17 @@ const handleGetSingleBooking = async (req, res) => {
     const booking = await Booking.findOne(bookingQuery);
     if (!booking) {
       return sendError(res, 404, 'Booking not found');
+    }
+    if (!isGuestBookingOwner(booking, req.user)) {
+      await recordSecurityEvent({
+        type: 'IDOR_ATTEMPT',
+        severity: 'high',
+        req,
+        user: req.user,
+        details: `Guest attempted to view booking ${bookingId} belonging to another guest`,
+        notifyAdmins: true
+      });
+      return sendError(res, 403, 'Access denied: You can only view your own bookings.');
     }
     const prop = await Property.findOne({ $or: [{ _id: booking.propertyId }, { id: booking.propertyId }] });
     const checkIn = formatToYYYYMMDD(booking.checkIn || booking.checkInDate) || (booking.checkIn ? String(booking.checkIn) : '2026-10-07');
@@ -2068,6 +1942,17 @@ const handleGuestCancelBooking = async (req, res) => {
 
     if (!booking) {
       return sendError(res, 404, 'Booking not found');
+    }
+    if (!isGuestBookingOwner(booking, req.user)) {
+      await recordSecurityEvent({
+        type: 'IDOR_ATTEMPT',
+        severity: 'high',
+        req,
+        user: req.user,
+        details: `Guest attempted to cancel booking ${bookingId} belonging to another guest`,
+        notifyAdmins: true
+      });
+      return sendError(res, 403, 'Access denied: You can only cancel your own bookings.');
     }
 
     const currentStatus = (booking.status || '').toLowerCase();
@@ -2222,22 +2107,17 @@ router.get('/payments', async (req, res) => {
     const properties = await Property.find({});
     const userId = req.user._id || req.user.id;
 
-    const bookingQuery = buildGuestBookingQuery(req.user, req);
-
     // Fetch all bookings belonging strictly to the logged-in guest
-    const guestBookings = await Booking.find(bookingQuery).sort({ createdAt: -1 });
+    const guestBookings = await findGuestBookings(Booking, req.user, req);
 
     const bookingIds = guestBookings.map(b => b.bookingId || b._id || b.id).filter(Boolean);
     const stringIds = guestBookings.map(b => String(b._id)).filter(Boolean);
 
-    // Fetch payment records in Payment collection
-    const paymentQuery = [
-      { bookingId: { $in: [...bookingIds, ...stringIds] } }
-    ];
-    if (req.user?.name) {
-      paymentQuery.push({ guestName: req.user.name });
-    }
-    const loggedPayments = await Payment.find({ $or: paymentQuery }).sort({ createdAt: -1 });
+    // Fetch payment records strictly tied to this guest's bookings
+    const allLookupIds = [...bookingIds, ...stringIds];
+    const loggedPayments = allLookupIds.length > 0
+      ? await Payment.find({ bookingId: { $in: allLookupIds } }).sort({ createdAt: -1 })
+      : [];
 
     const paymentList = [];
     const seenBookingIds = new Set();
@@ -2422,20 +2302,10 @@ router.post('/payments/pay-balance', async (req, res) => {
       }
     }
 
-    // Fallback: If still not found and req.user exists, search for any pending balance booking for this guest
+    // Fallback: If still not found and req.user exists, search for any pending balance booking strictly owned by this guest
     if (!booking && req.user) {
-      const userQueries = [];
-      if (req.user._id) userQueries.push({ guestId: req.user._id });
-      if (req.user.id) userQueries.push({ guestId: req.user.id });
-      if (req.user.email) userQueries.push({ guestEmail: req.user.email });
-      if (req.user.mobile) userQueries.push({ guestPhone: req.user.mobile });
-      if (req.user.phone) userQueries.push({ guestPhone: req.user.phone });
-      if (userQueries.length > 0) {
-        booking = await Booking.findOne({
-          $or: userQueries,
-          balance: { $gt: 0 }
-        }).sort({ createdAt: -1 });
-      }
+      const ownBookings = await findGuestBookings(Booking, req.user);
+      booking = ownBookings.find((b) => Number(b.balance || 0) > 0) || null;
     }
 
     if (!booking) {
@@ -2593,14 +2463,8 @@ router.get('/settings', async (req, res) => {
       property = await findPropertySafely(user.propertyId, user);
     }
     if (!property) {
-      const latestBooking = await Booking.findOne({
-        $or: [
-          { guestId: String(userId) },
-          { guestId: userId },
-          { guestEmail: user.email },
-          { guestMobile: user.mobile || user.phone || '___' }
-        ]
-      }).sort({ createdAt: -1 });
+      const ownBookings = await findGuestBookings(Booking, user);
+      const latestBooking = ownBookings[0] || null;
       if (latestBooking?.propertyId) {
         property = await findPropertySafely(latestBooking.propertyId);
       }
@@ -2822,12 +2686,12 @@ router.get('/export-data', async (req, res) => {
   try {
     const userId = String(req.user._id || req.user.id);
     const user = await User.findById(userId).select('-password -otp -otpExpires -idDocNumberEncrypted -verifiedAadhaarHash').lean();
-    const bookings = await Booking.find({ $or: [{ guestId: userId }, { email: req.user.email }] }).lean();
+    const bookings = await findGuestBookings(Booking, req.user);
     const myBookingIds = bookings.map((b) => b.bookingId || String(b._id)).filter(Boolean);
     const payments = myBookingIds.length > 0
       ? await Payment.find({ bookingId: { $in: myBookingIds } }).lean()
       : [];
-    const feedbacks = await Feedback.find({ $or: [{ userId }, { guestEmail: req.user.email }] }).lean();
+    const feedbacks = await Feedback.find(buildGuestFeedbackQuery(req.user)).lean();
 
     const aadhSummary = getMaskedAadhaarSummary(user);
     const safeUser = user ? {
