@@ -154,7 +154,7 @@ class ApiService {
       if (response.statusCode == 401 && !isRetry && headers.containsKey('Authorization')) {
         final refreshed = await _tryRefreshToken(currentBase);
         if (refreshed) {
-          return _executeWithFallback(requestFn, isRetry: true);
+          return await _executeWithFallback(requestFn, isRetry: true);
         }
       }
       return _handleResponse(response);
