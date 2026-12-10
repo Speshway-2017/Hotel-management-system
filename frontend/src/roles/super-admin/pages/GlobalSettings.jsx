@@ -90,7 +90,6 @@ function SuperAdminSettings() {
     notifyOnCancellation: true,
     notifyOnInvoice: true,
 
-    tfaEnabled: false,
     sessionTimeoutMinutes: 30,
     passwordMinLength: 8,
     maxLoginAttempts: 5,
@@ -623,20 +622,6 @@ function SuperAdminSettings() {
               {activeTab === "security" && (
                 <Panel title="Access Policies & Session Controls" description="Configure global session boundaries and credential validation standards.">
                   <div className="p-5 space-y-4 text-left">
-                    <ToggleSwitch
-                      checked={settings.tfaEnabled}
-                      onChange={(val) => handleToggleSensitive(
-                        "tfaEnabled",
-                        val,
-                        "Modify Two-Factor Settings",
-                        val === true
-                          ? "Enabling 2FA will require all team admins to enter an OTP verification code sent to their email during sign-in."
-                          : "Disabling 2FA reduces login validation layers to password only."
-                      )}
-                      label="Enforce Multi-Factor Auth (2FA)"
-                      description="Require OTP validation codes during team administrator sign-in sessions."
-                    />
-
                     <div className="grid grid-cols-3 gap-4">
                       <div className="space-y-1">
                         <Label htmlFor="sec-time" className="text-xs text-navy font-semibold">Session Timeout (Minutes)</Label>

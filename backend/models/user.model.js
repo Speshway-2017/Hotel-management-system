@@ -53,7 +53,6 @@ const userSchema = new mongoose.Schema({
     hapticFeedback: { type: Boolean, default: true }
   },
   securitySettings: {
-    twoFactorAuth: { type: Boolean, default: false },
     lastPasswordChange: { type: Date }
   },
   tokenVersion: { type: Number, default: 0 },

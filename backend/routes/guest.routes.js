@@ -2534,7 +2534,6 @@ router.get('/settings', async (req, res) => {
         ...(user.appPreferences || {})
       },
       securitySettings: {
-        twoFactorAuth: user.securitySettings?.twoFactorAuth || false,
         lastPasswordChange: user.securitySettings?.lastPasswordChange || user.updatedAt
       }
     }, 'Guest settings retrieved successfully');

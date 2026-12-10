@@ -216,7 +216,7 @@ const SEED_CMS = [
   },
   {
     type: "settings",
-    content: "{\"platformName\":\"Hour Stay\",\"currency\":\"INR\",\"language\":\"English\",\"timezone\":\"Asia/Kolkata\",\"dateFormat\":\"DD-MM-YYYY\",\"bookingConfirmMode\":\"Automatic\",\"cancellationPolicy\":\"Free up to 24h\",\"maxReservationsPerUser\":5,\"gstMode\":\"Slab\",\"defaultTaxRate\":18,\"invoicePrefix\":\"HS-\",\"emailNotificationsEnabled\":true,\"smsNotificationsEnabled\":true,\"whatsappNotificationsEnabled\":true,\"pushNotificationsEnabled\":false,\"sessionTimeoutMinutes\":30,\"passwordMinLength\":8,\"tfaEnabled\":false,\"maxLoginAttempts\":5,\"paymentGatewayProvider\":\"UPI\",\"channelManagerEnabled\":true,\"smsGatewayProvider\":\"MSG91\",\"publicBookingsEnabled\":true,\"maintenanceMode\":false,\"websiteVisibility\":\"Public\"}"
+    content: "{\"platformName\":\"Hour Stay\",\"currency\":\"INR\",\"language\":\"English\",\"timezone\":\"Asia/Kolkata\",\"dateFormat\":\"DD-MM-YYYY\",\"bookingConfirmMode\":\"Automatic\",\"cancellationPolicy\":\"Free up to 24h\",\"maxReservationsPerUser\":5,\"gstMode\":\"Slab\",\"defaultTaxRate\":18,\"invoicePrefix\":\"HS-\",\"emailNotificationsEnabled\":true,\"smsNotificationsEnabled\":true,\"whatsappNotificationsEnabled\":true,\"pushNotificationsEnabled\":false,\"sessionTimeoutMinutes\":30,\"passwordMinLength\":8,\"maxLoginAttempts\":5,\"paymentGatewayProvider\":\"UPI\",\"channelManagerEnabled\":true,\"smsGatewayProvider\":\"MSG91\",\"publicBookingsEnabled\":true,\"maintenanceMode\":false,\"websiteVisibility\":\"Public\"}"
   }
 ];
 

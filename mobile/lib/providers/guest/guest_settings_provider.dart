@@ -174,7 +174,6 @@ class GuestSettingsProvider with ChangeNotifier {
   GuestNotificationSettings _notificationSettings = GuestNotificationSettings();
   GuestAppPreferences _preferences = GuestAppPreferences();
   GuestHotelProfile _hotelProfile = GuestHotelProfile();
-  bool _twoFactorAuth = false;
   DateTime? _lastPasswordChange;
   bool _isLoading = false;
   bool _isSaving = false;
@@ -183,7 +182,6 @@ class GuestSettingsProvider with ChangeNotifier {
   GuestNotificationSettings get notificationSettings => _notificationSettings;
   GuestAppPreferences get preferences => _preferences;
   GuestHotelProfile get hotelProfile => _hotelProfile;
-  bool get twoFactorAuth => _twoFactorAuth;
   DateTime? get lastPasswordChange => _lastPasswordChange;
   bool get isLoading => _isLoading;
   bool get isSaving => _isSaving;
@@ -208,7 +206,6 @@ class GuestSettingsProvider with ChangeNotifier {
         
         final sec = data['securitySettings'] as Map<String, dynamic>?;
         if (sec != null) {
-          _twoFactorAuth = sec['twoFactorAuth'] == true;
           if (sec['lastPasswordChange'] != null) {
             _lastPasswordChange = DateTime.tryParse(sec['lastPasswordChange'].toString());
           }
