@@ -1,0 +1,22 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    
+
+    {
+      "name": "mobile (Flutter NX659J)",
+      "request": "launch",
+      "type": "dart",
+      "cwd": "mobile",
+      "program": "lib/main.dart",
+      "deviceId": "0123456789ABCDEF"
+    },
+    {
+      "name": "mobile (Flutter)",
+      "request": "launch",
+      "type": "dart",
+      "cwd": "mobile",
+      "program": "lib/main.dart"
+    }
+  ]
+}

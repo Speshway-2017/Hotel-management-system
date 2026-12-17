@@ -5,7 +5,7 @@ import { Label } from "@/components/ui/label";
 import { Notice } from "./kit";
 import { Logo } from "@/layouts/Logo";
 import { authService } from "../../services/auth";
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff, Mail, Lock, User, Phone, ArrowRight } from "lucide-react";
 import {
   validateWithZod,
   loginSchema,
@@ -157,53 +157,52 @@ export function AuthCard({
   };
 
   return (
-    <section className="mx-auto flex max-w-[480px] w-full flex-col px-3 py-4 sm:px-6">
-      <div className="rounded-[40px] border-[5px] border-white/95 bg-[#FFF7E6] p-[35px_30px_25px_30px] shadow-[0_20px_50px_rgba(13,27,42,0.35)] text-center font-ui relative overflow-hidden backdrop-blur-md">
-        
-        {/* Back to Home Link */}
-        {mode === "login" && (
-          <Link 
-            to="/" 
-            className="absolute top-5 left-6 text-[10px] font-bold text-navy/40 hover:text-purple transition-colors flex items-center gap-1 uppercase tracking-wider"
-          >
-            ← Home
-          </Link>
-        )}
+    <section className="w-full flex flex-col text-center font-ui">
+      {/* Centered Logo */}
+      <div className="flex justify-center mb-5">
+        <Logo
+          to="/"
+          tone="dark"
+          imgClassName="h-14 w-14 sm:h-16 sm:w-16"
+          className="justify-center mx-auto"
+        />
+      </div>
 
-        {/* Centered Logo (Icon Only) */}
-        <div className="flex justify-center mt-3 mb-2">
-          <Logo compact={true} className="justify-center mx-auto" removeBg={true} />
-        </div>
+      <h1 className="font-sans text-3xl font-bold text-[#0D1B2A] tracking-tight text-center leading-tight">
+        {title}
+      </h1>
+      <p className="mt-2 text-xs sm:text-[13px] text-slate-500 text-center leading-relaxed">
+        {subtitle}
+      </p>
 
-        <h1 className="mt-4 font-display text-[26px] font-black text-navy text-center leading-tight">{title}</h1>
-        <p className="mt-1.5 text-xs text-muted-foreground text-center leading-relaxed">{subtitle}</p>
+      {done && (
+        <Notice
+          tone="success"
+          title={
+            mode === "forgot" ? "Reset link sent" :
+            mode === "reset" ? "Password reset successfully" :
+            mode === "otp" ? "OTP verified successfully" :
+            "Signed in (demo)"
+          }
+          className="mt-5 text-left"
+        >
+          This is a UI demo — select your option below to explore.
+        </Notice>
+      )}
+      {error && <Notice tone="error" title={error} className="mt-5 text-left" />}
 
-        {done && (
-          <Notice
-            tone="success"
-            title={
-              mode === "forgot" ? "Reset link sent" :
-              mode === "reset" ? "Password reset successfully" :
-              mode === "otp" ? "OTP verified successfully" :
-              "Signed in (demo)"
-            }
-            className="mt-5 text-left"
-          >
-            This is a UI demo — select your option below to explore.
-          </Notice>
-        )}
-        {error && <Notice tone="error" title={error} className="mt-5 text-left" />}
-
-        <form onSubmit={submit} noValidate className="mt-6 text-left space-y-4">
-          {mode === "register" && (
-            <>
-              <div>
-                <Label htmlFor="name" className="sr-only">Full Name</Label>
-                <Input 
-                  id="name" 
+      <form onSubmit={submit} noValidate className="mt-7 text-left space-y-4">
+        {mode === "register" && (
+          <>
+            <div>
+              <Label htmlFor="name" className="sr-only">Full Name</Label>
+              <div className="relative">
+                <User className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-slate-400 pointer-events-none" />
+                <Input
+                  id="name"
                   nameOnly
-                  className="w-full bg-white border-none px-5 py-3 rounded-full shadow-[0_10px_10px_-5px_#E7E9EE] border-x-2 border-y-0 border-x-transparent focus:outline-none focus:border-x-[#12B1D1] focus-visible:ring-0 focus-visible:ring-offset-0 text-xs text-navy h-12 transition-all" 
-                  placeholder="Full Name" 
+                  className="w-full bg-white border border-slate-200 pl-10 pr-4 py-3 rounded-xl focus:outline-none focus:border-blue-600 focus-visible:ring-0 focus-visible:ring-offset-0 text-sm text-[#0D1B2A] h-12 transition-colors"
+                  placeholder="Full Name"
                   value={name}
                   onChange={(e) => {
                     setName(e.target.value);
@@ -211,17 +210,20 @@ export function AuthCard({
                   }}
                   autoComplete="off"
                 />
-                {fieldErrors.name && (
-                  <p className="text-[11px] font-bold text-rose-600 px-4 mt-1 animate-fade-in">{fieldErrors.name}</p>
-                )}
               </div>
-              <div>
-                <Label htmlFor="mobile" className="sr-only">Mobile Number</Label>
-                <Input 
-                  id="mobile" 
+              {fieldErrors.name && (
+                <p className="text-[11px] font-semibold text-rose-600 px-1 mt-1 animate-fade-in">{fieldErrors.name}</p>
+              )}
+            </div>
+            <div>
+              <Label htmlFor="mobile" className="sr-only">Mobile Number</Label>
+              <div className="relative">
+                <Phone className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-slate-400 pointer-events-none" />
+                <Input
+                  id="mobile"
                   type="tel"
-                  className="w-full bg-white border-none px-5 py-3 rounded-full shadow-[0_10px_10px_-5px_#E7E9EE] border-x-2 border-y-0 border-x-transparent focus:outline-none focus:border-x-[#12B1D1] focus-visible:ring-0 focus-visible:ring-offset-0 text-xs text-navy h-12 transition-all" 
-                  placeholder="Mobile Number (10 digits)" 
+                  className="w-full bg-white border border-slate-200 pl-10 pr-4 py-3 rounded-xl focus:outline-none focus:border-blue-600 focus-visible:ring-0 focus-visible:ring-offset-0 text-sm text-[#0D1B2A] h-12 transition-colors"
+                  placeholder="Mobile Number (10 digits)"
                   value={mobile}
                   onChange={(e) => {
                     setMobile(e.target.value);
@@ -229,105 +231,110 @@ export function AuthCard({
                   }}
                   autoComplete="tel"
                 />
-                {fieldErrors.mobile && (
-                  <p className="text-[11px] font-bold text-rose-600 px-4 mt-1 animate-fade-in">{fieldErrors.mobile}</p>
-                )}
               </div>
-            </>
-          )}
-          
-          {(mode === "login" || mode === "register" || mode === "forgot") && (
-            <div>
-              <Label htmlFor="email" className="sr-only">Email</Label>
+              {fieldErrors.mobile && (
+                <p className="text-[11px] font-semibold text-rose-600 px-1 mt-1 animate-fade-in">{fieldErrors.mobile}</p>
+              )}
+            </div>
+          </>
+        )}
+
+        {(mode === "login" || mode === "register" || mode === "forgot") && (
+          <div>
+            <Label htmlFor="email" className="sr-only">Email</Label>
+            <div className="relative">
+              <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-slate-400 pointer-events-none" />
               <Input
                 id="email"
                 type="email"
-                className="w-full bg-white border-none px-5 py-3 rounded-full shadow-[0_10px_10px_-5px_#E7E9EE] border-x-2 border-y-0 border-x-transparent focus:outline-none focus:border-x-[#12B1D1] focus-visible:ring-0 focus-visible:ring-offset-0 text-xs text-navy h-12 transition-all"
-                placeholder="E-mail"
+                className="w-full bg-white border border-slate-200 pl-10 pr-4 py-3 rounded-xl focus:outline-none focus:border-blue-600 focus-visible:ring-0 focus-visible:ring-offset-0 text-sm text-[#0D1B2A] h-12 transition-colors"
+                placeholder="Email address"
                 value={email}
                 aria-invalid={!!error || !!fieldErrors.email}
                 onChange={(e) => {
                   setEmail(e.target.value);
                   if (fieldErrors.email) setFieldErrors(prev => ({ ...prev, email: null }));
-                }} 
+                }}
                 autoComplete="off"
               />
-              {fieldErrors.email && (
-                <p className="text-[11px] font-bold text-rose-600 px-4 mt-1 animate-fade-in">{fieldErrors.email}</p>
-              )}
             </div>
-          )}
+            {fieldErrors.email && (
+              <p className="text-[11px] font-semibold text-rose-600 px-1 mt-1 animate-fade-in">{fieldErrors.email}</p>
+            )}
+          </div>
+        )}
 
-          {mode === "otp" && (
-            <div>
-              <Label htmlFor="otp" className="sr-only">One-Time Password</Label>
-              <Input 
-                id="otp" 
-                type="text"
-                maxLength={6}
-                className="w-full bg-white border-none px-5 py-3 rounded-full shadow-[0_10px_10px_-5px_#E7E9EE] border-x-2 border-y-0 border-x-transparent focus:outline-none focus:border-x-[#12B1D1] focus-visible:ring-0 focus-visible:ring-offset-0 text-center tracking-[0.4em] font-bold text-sm text-navy h-12 transition-all" 
-                placeholder="• • • • • •" 
-                value={otp}
-                onChange={(e) => {
-                  setOtp(e.target.value);
-                  if (fieldErrors.otp) setFieldErrors(prev => ({ ...prev, otp: null }));
-                }}
-                autoComplete="one-time-code"
+        {mode === "otp" && (
+          <div>
+            <Label htmlFor="otp" className="sr-only">One-Time Password</Label>
+            <Input
+              id="otp"
+              type="text"
+              maxLength={6}
+              className="w-full bg-white border border-slate-200 px-4 py-3 rounded-xl focus:outline-none focus:border-blue-600 focus-visible:ring-0 focus-visible:ring-offset-0 text-center tracking-[0.4em] font-bold text-sm text-[#0D1B2A] h-12 transition-colors"
+              placeholder="• • • • • •"
+              value={otp}
+              onChange={(e) => {
+                setOtp(e.target.value);
+                if (fieldErrors.otp) setFieldErrors(prev => ({ ...prev, otp: null }));
+              }}
+              autoComplete="one-time-code"
+            />
+            {fieldErrors.otp && (
+              <p className="text-[11px] font-semibold text-rose-600 px-1 mt-1 animate-fade-in text-center">{fieldErrors.otp}</p>
+            )}
+            <div className="mt-2 text-center">
+              <button
+                type="button"
+                onClick={handleResendOtp}
+                disabled={resending}
+                className="text-xs text-blue-600 hover:underline font-semibold bg-transparent border-none cursor-pointer disabled:opacity-50"
+              >
+                {resending ? "Sending OTP…" : "Resend OTP Code"}
+              </button>
+              {resendMessage && (
+                <p className="text-[11px] font-semibold text-emerald-600 mt-1 animate-fade-in text-center">{resendMessage}</p>
+              )}
+            </div>
+          </div>
+        )}
+
+        {(mode === "login" || mode === "register") && (
+          <div>
+            <div className="relative">
+              <Label htmlFor="password" className="sr-only">Password</Label>
+              <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-slate-400 pointer-events-none" />
+              <Input
+                id="password"
+                type={showPassword ? "text" : "password"}
+                hideToggle
+                className="w-full bg-white border border-slate-200 pl-10 pr-11 py-3 rounded-xl focus:outline-none focus:border-blue-600 focus-visible:ring-0 focus-visible:ring-offset-0 text-sm text-[#0D1B2A] h-12 transition-colors"
+                placeholder="Password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                autoComplete="new-password"
               />
-              {fieldErrors.otp && (
-                <p className="text-[11px] font-bold text-rose-600 px-4 mt-1 animate-fade-in text-center">{fieldErrors.otp}</p>
-              )}
-              <div className="mt-2 text-center">
-                <button 
-                  type="button" 
-                  onClick={handleResendOtp}
-                  disabled={resending}
-                  className="text-[11px] text-[#0099ff] hover:underline font-semibold bg-transparent border-none cursor-pointer disabled:opacity-50"
-                >
-                  {resending ? "Sending OTP…" : "Resend OTP Code"}
-                </button>
-                {resendMessage && (
-                  <p className="text-[11px] font-bold text-emerald-600 mt-1 animate-fade-in text-center">{resendMessage}</p>
-                )}
-              </div>
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 transition-colors focus:outline-none cursor-pointer p-1"
+                aria-label={showPassword ? "Hide password" : "Show password"}
+              >
+                {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+              </button>
             </div>
-          )}
-          
-          {(mode === "login" || mode === "register") && (
-            <div>
-              <div className="relative">
-                <Label htmlFor="password" className="sr-only">Password</Label>
-                <Input
-                  id="password"
-                  type={showPassword ? "text" : "password"}
-                  hideToggle
-                  className="w-full bg-white border-none pl-5 pr-12 py-3 rounded-full shadow-[0_10px_10px_-5px_#E7E9EE] border-x-2 border-y-0 border-x-transparent focus:outline-none focus:border-x-[#12B1D1] focus-visible:ring-0 focus-visible:ring-offset-0 text-xs text-navy h-12 transition-all"
-                  placeholder="Password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)} 
-                  autoComplete="new-password"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 text-navy/40 hover:text-navy/70 transition-colors focus:outline-none cursor-pointer p-1"
-                  aria-label={showPassword ? "Hide password" : "Show password"}
-                >
-                  {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-                </button>
+            {fieldErrors.password && (
+              <p className="text-[11px] font-semibold text-rose-600 px-1 mt-1 animate-fade-in">{fieldErrors.password}</p>
+            )}
+            {mode === "login" && (
+              <div className="mt-2.5 text-right">
+                <Link to="/forgot-password" className="text-xs text-blue-600 hover:underline font-semibold">
+                  Forgot Password?
+                </Link>
               </div>
-              {fieldErrors.password && (
-                <p className="text-[11px] font-bold text-rose-600 px-4 mt-1 animate-fade-in">{fieldErrors.password}</p>
-              )}
-              {mode === "login" && (
-                <div className="mt-2 pl-2 text-left">
-                  <Link to="/forgot-password" className="text-[11px] text-[#0099ff] hover:underline font-semibold">
-                    Forgot Password ?
-                  </Link>
-                </div>
-              )}
-            </div>
-          )}
+            )}
+          </div>
+        )}
 
           {mode === "reset" && (
             <>
@@ -395,43 +402,45 @@ export function AuthCard({
             </p>
           )}
 
-          <button 
-            type="submit" 
-            className="w-full font-bold bg-navy hover:bg-[#081420] text-cream py-3 rounded-full shadow-[rgba(13,27,42,0.25)_0px_20px_10px_-15px] cursor-pointer border-none transition-all duration-200 ease-in-out hover:scale-[1.03] hover:shadow-[rgba(13,27,42,0.25)_0px_23px_10px_-20px] active:scale-[0.95] active:shadow-[rgba(13,27,42,0.25)_0px_15px_10px_-10px] text-xs uppercase tracking-wide h-12 mt-4"
+          <button
+            type="submit"
+            className="w-full font-semibold bg-[#071422] hover:bg-[#0D1B2A] text-white py-3 rounded-full shadow-[0_10px_20px_-8px_rgba(7,20,34,0.45)] cursor-pointer border-none transition-all duration-200 flex items-center justify-center gap-2 text-sm h-12 mt-4 disabled:opacity-60"
             disabled={loading}
           >
-            {loading ? "Please wait…" : 
-              mode === "login" ? "Sign In" : 
-              mode === "register" ? "Create Account" : 
-              mode === "reset" ? "Reset Password" :
-              mode === "otp" ? "Verify Code" :
-              "Send Reset Link"}
+            <span>
+              {loading ? "Please wait…" :
+                mode === "login" ? "Sign In" :
+                mode === "register" ? "Create Account" :
+                mode === "reset" ? "Reset Password" :
+                mode === "otp" ? "Verify Code" :
+                "Send Reset Link"}
+            </span>
+            {!loading && <ArrowRight className="size-4" />}
           </button>
         </form>
 
         {children}
 
-        {footer && <p className="mt-5 text-center text-xs text-muted-foreground">{footer}</p>}
+        {footer && <p className="mt-6 text-center text-xs sm:text-[13px] text-slate-500">{footer}</p>}
 
         {/* Legal Links Footer for Login */}
         {mode === "login" && (
-          <div className="mt-5 pt-3.5 border-t border-navy/10 flex items-center justify-center gap-2 text-[11px] text-muted-foreground font-ui">
+          <div className="mt-5 pt-4 border-t border-slate-200 flex items-center justify-center gap-2.5 text-[11.5px] text-slate-500 font-ui">
             <Link
               to="/privacy"
-              className="hover:text-purple hover:underline transition-colors focus:outline-none"
+              className="hover:text-blue-600 hover:underline transition-colors focus:outline-none"
             >
               Privacy Policy
             </Link>
-            <span className="text-navy/30 text-[10px] select-none">|</span>
+            <span className="text-slate-300 text-[10px] select-none">|</span>
             <Link
               to="/terms"
-              className="hover:text-purple hover:underline transition-colors focus:outline-none"
+              className="hover:text-blue-600 hover:underline transition-colors focus:outline-none"
             >
               Terms &amp; Conditions
             </Link>
           </div>
         )}
-      </div>
     </section>
   );
 }

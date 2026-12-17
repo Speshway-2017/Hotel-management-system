@@ -1,15 +1,16 @@
 import { useState, useEffect } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Menu, X, Phone, Mail, MapPin } from "lucide-react";
+import { Menu, X, Phone, Mail, MapPin, User } from "lucide-react";
 import { Logo } from "./Logo";
 import { publicService } from "@/services/public";
+import { authService } from "@/services/auth";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/utils/utils";
 
 const links = [
   { label: "Home", to: "/" },
   { label: "Features", to: "/features" },
-  { label: "Pricing", to: "/#pricing" },
+  { label: "Pricing", to: "/pricing" },
   { label: "About", to: "/about" },
   { label: "Blog", to: "/blog" },
   { label: "Contact", to: "/contact" }
@@ -23,6 +24,15 @@ export function SiteHeader() {
 
   const [properties, setProperties] = useState([]);
   const [selectedPropertyId, setSelectedPropertyId] = useState(localStorage.getItem('selected_property_id') || 'HS-9HQ8P');
+  const currentUser = authService.getCurrentUser();
+  const dashboardRoute = {
+    "super-admin": "/super-admin",
+    admin: "/admin",
+    manager: "/manager",
+    receptionist: "/reception",
+    guest: "/guest"
+  }[currentUser?.role] || "/guest";
+  const firstName = currentUser?.name ? currentUser.name.split(" ")[0] : "Profile";
 
   useEffect(() => {
     const handleScroll = () => {
@@ -86,12 +96,22 @@ export function SiteHeader() {
           )}
         </nav>
         <div className="ml-auto flex items-center gap-4 lg:ml-0">
-          <Link 
-            to="/login"
-            className="hidden sm:inline-flex items-center justify-center px-4 py-2.5 text-sm font-medium tracking-wide text-navy/75 hover:text-purple hover:-translate-y-0.5 transition-all duration-300"
-          >
-            Sign in
-          </Link>
+          {currentUser ? (
+            <Link
+              to={dashboardRoute}
+              className="hidden sm:inline-flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-4 py-2 text-sm font-semibold text-navy hover:border-blue-300 hover:bg-blue-50/60 transition-all duration-200"
+            >
+              <User className="size-4 text-blue-600" />
+              <span>{firstName}</span>
+            </Link>
+          ) : (
+            <Link
+              to="/login"
+              className="hidden sm:inline-flex items-center justify-center px-4 py-2.5 text-sm font-medium tracking-wide text-navy/75 hover:text-purple hover:-translate-y-0.5 transition-all duration-300"
+            >
+              Sign in
+            </Link>
+          )}
           <Link
             to="/search"
             className="relative overflow-hidden group hidden sm:flex justify-center items-center px-6 py-2.5 bg-gradient-to-r from-navy via-navy to-purple text-cream rounded-full font-bold text-sm transition-all duration-300 shadow-[0_4px_14px_rgba(91,33,182,0.15)] hover:shadow-[0_6px_20px_rgba(91,33,182,0.25)] hover:scale-[1.02] hover:-translate-y-0.5"
@@ -127,13 +147,24 @@ export function SiteHeader() {
               </Link>
           )}
             <div className="mt-6 flex flex-col gap-3">
-              <Link
-                to="/login"
-                onClick={() => setOpen(false)}
-                className="flex h-11 items-center justify-center rounded-full border border-navy/20 text-navy font-bold text-sm hover:bg-navy/5 transition-all duration-300"
-              >
-                Sign in
-              </Link>
+              {currentUser ? (
+                <Link
+                  to={dashboardRoute}
+                  onClick={() => setOpen(false)}
+                  className="flex h-11 items-center justify-center gap-2 rounded-full border border-slate-200 bg-slate-50 text-navy font-bold text-sm hover:bg-blue-50 transition-all duration-300"
+                >
+                  <User className="size-4 text-blue-600" />
+                  <span>{firstName} (Dashboard)</span>
+                </Link>
+              ) : (
+                <Link
+                  to="/login"
+                  onClick={() => setOpen(false)}
+                  className="flex h-11 items-center justify-center rounded-full border border-navy/20 text-navy font-bold text-sm hover:bg-navy/5 transition-all duration-300"
+                >
+                  Sign in
+                </Link>
+              )}
               <Link
                 to="/search"
                 className="relative overflow-hidden group flex h-11 items-center justify-center bg-gradient-to-r from-navy via-navy to-purple text-cream rounded-full font-bold text-sm transition-all duration-300 shadow-[0_4px_14px_rgba(91,33,182,0.15)]"
@@ -205,23 +236,15 @@ export function SiteFooter() {
   }, []);
 
   return (
-    <footer className="bg-navy text-gray-300 border-t-2 border-purple/30 pt-16 pb-8 font-ui relative overflow-hidden">
-      
-      {/* Subtle Purple Accent Radial Glows */}
-      <div className="absolute inset-0 pointer-events-none z-0">
-        <div className="absolute -top-40 right-10 size-[320px] rounded-full bg-purple/10 blur-[90px]" />
-        <div className="absolute -bottom-40 left-10 size-[320px] rounded-full bg-purple/10 blur-[90px]" />
-      </div>
-
-      <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 grid gap-10 sm:grid-cols-2 md:grid-cols-4 text-left">
-        
+    <footer className="bg-navy text-gray-300 border-t border-white/10 pt-11 pb-7 font-ui">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 grid gap-8 sm:grid-cols-2 md:grid-cols-4 text-left">
         {/* Column 1 - Brand */}
-        <div className="space-y-6">
+        <div className="space-y-3">
           <Logo tone="light" />
-          <p className="text-xs sm:text-sm leading-relaxed text-gray-300">
-            {property?.settings?.description || "A calm, premium property management suite built for Indian hospitality."}
+          <p className="text-xs leading-relaxed text-gray-400 max-w-xs">
+            {property?.settings?.description || "A calm, modern property management suite built for Indian hospitality."}
           </p>
-          <div className="flex gap-4 pt-2">
+          <div className="flex gap-3 pt-1">
             {[
               { icon: FacebookIcon, label: "Facebook", href: property?.settings?.facebook || "https://facebook.com" },
               { icon: LinkedinIcon, label: "LinkedIn", href: property?.settings?.linkedin || "https://linkedin.com" },
@@ -230,16 +253,16 @@ export function SiteFooter() {
             ].map((soc, i) => {
               const Icon = soc.icon;
               return (
-                <a 
-                  key={i} 
+                <a
+                  key={i}
                   href={soc.href}
                   target="_blank"
                   rel="noreferrer"
-                  className="text-gray-400 hover:text-gold hover:scale-110 transition-all duration-200"
+                  className="text-gray-400 hover:text-gold transition-colors"
                   aria-label={soc.label}
                   title={soc.label}
                 >
-                  <Icon className="size-4.5" />
+                  <Icon className="size-4" />
                 </a>
               );
             })}
@@ -247,18 +270,16 @@ export function SiteFooter() {
         </div>
 
         {/* Column 2 - Product */}
-        <div className="space-y-4">
-          <p className="font-display text-base font-bold text-cream tracking-wide">Product</p>
-          <ul className="space-y-2.5 text-xs sm:text-sm text-gray-300">
+        <div className="space-y-2.5">
+          <p className="font-display text-sm font-bold text-cream">Product</p>
+          <ul className="space-y-1.5 text-xs text-gray-400">
             {[
               { label: "Features", to: "/features#modules" },
-              { label: "Front Desk", to: "/features#modules" },
-              { label: "Reservations", to: "/features#modules" },
-              { label: "GST Billing", to: "/features#modules" },
-              { label: "Analytics", to: "/features#modules" }
+              { label: "Pricing", to: "/pricing" },
+              { label: "Book a Stay", to: "/search" }
             ].map((item, idx) => (
               <li key={idx}>
-                <Link to={item.to} className="hover:text-gold hover:translate-x-1 transition-all duration-300 block py-0.5">
+                <Link to={item.to} className="hover:text-gold transition-colors block py-0.5">
                   {item.label}
                 </Link>
               </li>
@@ -267,19 +288,17 @@ export function SiteFooter() {
         </div>
 
         {/* Column 3 - Company */}
-        <div className="space-y-4">
-          <p className="font-display text-base font-bold text-cream tracking-wide">Company</p>
-          <ul className="space-y-2.5 text-xs sm:text-sm text-gray-300">
+        <div className="space-y-2.5">
+          <p className="font-display text-sm font-bold text-cream">Company</p>
+          <ul className="space-y-1.5 text-xs text-gray-400">
             {[
               { label: "About Us", to: "/about" },
               { label: "Blog", to: "/blog" },
               { label: "Contact", to: "/contact" },
-              { label: "Privacy Policy", to: "/privacy" },
-              { label: "Terms & Conditions", to: "/terms" },
               { label: "Delete Account", to: "/delete-account" }
             ].map((item, idx) => (
               <li key={idx}>
-                <Link to={item.to} className="hover:text-gold hover:translate-x-1 transition-all duration-300 block py-0.5">
+                <Link to={item.to} className="hover:text-gold transition-colors block py-0.5">
                   {item.label}
                 </Link>
               </li>
@@ -288,68 +307,40 @@ export function SiteFooter() {
         </div>
 
         {/* Column 4 - Contact */}
-        <div className="space-y-5">
-          <p className="font-display text-base font-bold text-cream tracking-wide">Contact</p>
-          <ul className="space-y-3 text-xs sm:text-sm text-gray-300">
+        <div className="space-y-2.5">
+          <p className="font-display text-sm font-bold text-cream">Contact</p>
+          <ul className="space-y-2 text-xs text-gray-400">
             <li>
               <a
                 href={`tel:${(property?.settings?.phone || "+91 141 4055 900").replace(/[^\d+]/g, '')}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-2.5 hover:text-gold transition-colors group cursor-pointer"
-                title="Call us"
+                className="flex items-center gap-2 hover:text-gold transition-colors"
               >
-                <Phone className="size-4 text-gold shrink-0 transition-transform group-hover:scale-110" />
+                <Phone className="size-3.5 text-gold shrink-0" />
                 <span>{property?.settings?.phone || "+91 141 4055 900"}</span>
               </a>
             </li>
             <li>
               <a
                 href={`mailto:${property?.settings?.email || "stay@hourstay.in"}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-2.5 hover:text-gold transition-colors group cursor-pointer"
-                title="Email us"
+                className="flex items-center gap-2 hover:text-gold transition-colors"
               >
-                <Mail className="size-4 text-gold shrink-0 transition-transform group-hover:scale-110" />
+                <Mail className="size-3.5 text-gold shrink-0" />
                 <span>{property?.settings?.email || "stay@hourstay.in"}</span>
               </a>
             </li>
             <li>
-              <a
-                href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(property ? `${property.settings?.address || ''}${property.settings?.address ? ', ' : ''}${property.city || 'Jaipur, Rajasthan'}` : "Amber Fort Road, Jaipur, Rajasthan 302002")}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-start gap-2.5 hover:text-gold transition-colors group cursor-pointer"
-                title="Open location on Google Maps"
-              >
-                <MapPin className="size-4 text-gold shrink-0 mt-0.5 transition-transform group-hover:scale-110" />
-                <span>{property ? `${property.settings?.address || ''}${property.settings?.address ? ', ' : ''}${property.city}` : "Amber Fort Road, Jaipur, Rajasthan 302002"}</span>
-              </a>
+              <span className="flex items-start gap-2">
+                <MapPin className="size-3.5 text-gold shrink-0 mt-0.5" />
+                <span>{property ? `${property.settings?.address || ''}${property.settings?.address ? ', ' : ''}${property.city}` : "Jaipur, Rajasthan"}</span>
+              </span>
             </li>
           </ul>
-
-          <div className="pt-2 flex flex-col gap-2.5 max-w-[200px]">
-            <Link
-              to="/search"
-              className="flex justify-center items-center h-10 px-4 rounded bg-gold text-navy hover:bg-gold/90 font-bold text-xs transition-all duration-300 hover:scale-[1.02] shadow-[rgba(91,33,182,0.25)_0px_8px_16px_-4px] hover:shadow-[rgba(91,33,182,0.35)_0px_10px_20px_-4px]"
-            >
-              Book a Stay
-            </Link>
-            <Link
-              to="/contact"
-              className="flex justify-center items-center h-10 px-4 rounded border border-purple/40 hover:border-gold hover:text-gold hover:bg-purple/10 font-bold text-xs transition-all duration-300 hover:scale-[1.02]"
-            >
-              Request a Demo
-            </Link>
-          </div>
         </div>
-
       </div>
 
-      {/* Divider & Bottom Bar */}
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 mt-16 pt-6 border-t border-white/10 relative z-10">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between text-xs text-gray-400">
+      {/* Compact Bottom Bar */}
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 mt-8 pt-5 border-t border-white/10">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between text-xs text-gray-400">
           <p>© 2026 {brandName}. All rights reserved.</p>
           <div className="flex justify-center gap-4">
             <Link to="/privacy" className="hover:text-gold transition-colors">Privacy Policy</Link>

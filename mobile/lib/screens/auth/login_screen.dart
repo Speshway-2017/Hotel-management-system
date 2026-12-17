@@ -4,6 +4,7 @@ import '../../core/constants/app_colors.dart';
 import '../../providers/auth_provider.dart';
 import '../../widgets/auth_card.dart';
 import '../../widgets/auth_scaffold.dart';
+import '../guest_mode_screen.dart';
 import '../role_gate.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -184,7 +185,6 @@ class _LoginScreenState extends State<LoginScreen> {
         }
       },
       child: AuthScaffold(
-        showGuestSkip: !widget.returnOnSuccess,
         child: AnimatedSwitcher(
           duration: const Duration(milliseconds: 220),
           switchInCurve: Curves.easeOut,
@@ -205,6 +205,14 @@ class _LoginScreenState extends State<LoginScreen> {
             onNavigateToRegister: () => _navigateTo(AuthMode.register),
             onNavigateToLogin: () => _navigateTo(AuthMode.login),
             onNavigateToForgot: () => _navigateTo(AuthMode.forgot),
+            onContinueAsGuest: widget.returnOnSuccess
+                ? null
+                : () {
+                    Navigator.of(context).pushAndRemoveUntil(
+                      MaterialPageRoute(builder: (_) => const GuestModeScreen()),
+                      (route) => false,
+                    );
+                  },
             onResendOtp: _handleResendOtp,
             onSubmit: _handleSubmit,
           ),

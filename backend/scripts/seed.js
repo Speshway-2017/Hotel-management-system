@@ -15,10 +15,10 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const SEED_USERS = [
-  { name: 'Super Admin', email: 'superadmin@hourstay.com', password: 'password123', role: 'super-admin', mobile: '9999999999' },
-  { name: 'Hotel Admin', email: 'admin@hourstay.com', password: 'password123', role: 'admin', mobile: '9888888888', propertyId: 'HS-JAI' },
-  { name: 'Hotel Manager', email: 'manager@hourstay.com', password: 'password123', role: 'manager', mobile: '9777777777', propertyId: 'HS-JAI' },
-  { name: 'Front Desk Receptionist', email: 'receptionist@hourstay.com', password: 'password123', role: 'receptionist', mobile: '9666666666', propertyId: 'HS-JAI' },
+  { name: 'Super Admin', email: 'superadmin@hourstay.com', password: 'superadmin@123', role: 'super-admin', mobile: '9999999999' },
+  { name: 'Hotel Admin', email: 'admin@hourstay.com', password: 'admin@123', role: 'admin', mobile: '9888888888', propertyId: 'HS-JAI' },
+  { name: 'Hotel Manager', email: 'manager@hourstay.com', password: 'manager@123', role: 'manager', mobile: '9777777777', propertyId: 'HS-JAI' },
+  { name: 'Front Desk Receptionist', email: 'receptionist@hourstay.com', password: 'reception@123', role: 'receptionist', mobile: '9666666666', propertyId: 'HS-JAI' },
   { name: 'Surya', email: 'surya@gmail.com', password: 'password123', role: 'guest', mobile: '+91 47362 54654' },
   { name: 'Abhi', email: 'abhi@gmail.com', password: 'abhi123', role: 'guest', mobile: '4565342635' },
   { name: 'Mounika', email: 'mounika@gmail.com', password: 'password123', role: 'guest', mobile: '+91 99443 88120' },
@@ -27,12 +27,12 @@ const SEED_USERS = [
   { name: 'Sai', email: 'sai@gmail.com', password: 'password123', role: 'guest', mobile: '+91 98765 10404' },
   { name: 'Sunny', email: 'sunny@gmail.com', password: 'password123', role: 'guest', mobile: '9876543210' },
   { name: 'Verification User', email: 'verification@gmail.com', password: 'verify@123', role: 'guest', mobile: '9876543210', otp: '123456' },
-  { name: 'Vikram Rathore', email: 'vikram.rathore@hourstay.com', password: 'password123', role: 'admin', mobile: '+91 98290 11223', propertyId: 'HS-JAI', status: 'Active' },
-  { name: 'Meera Nair', email: 'meera.nair@hourstay.com', password: 'password123', role: 'admin', mobile: '+91 97444 88321', propertyId: 'HS-UDA', status: 'Active' },
-  { name: 'Joaquim Fernandes', email: 'joaquim@hourstay.com', password: 'password123', role: 'admin', mobile: '+91 98221 44556', propertyId: 'HS-GOA', status: 'Active' },
-  { name: 'Anand Pillai', email: 'anand.pillai@hourstay.com', password: 'password123', role: 'admin', mobile: '+91 94470 55667', propertyId: 'HS-KER', status: 'Active' },
-  { name: 'Sanjana Kapoor', email: 'sanjana@hourstay.com', password: 'password123', role: 'admin', mobile: '+91 98110 22334', propertyId: 'HS-DEL', status: 'Suspended' },
-  { name: 'Rehan Shaikh', email: 'rehan@hourstay.com', password: 'password123', role: 'admin', mobile: '+91 99300 77889', propertyId: 'HS-MUM', status: 'Active' }
+  { name: 'Vikram Rathore', email: 'vikram.rathore@hourstay.com', password: 'admin@123', role: 'admin', mobile: '+91 98290 11223', propertyId: 'HS-JAI', status: 'Active' },
+  { name: 'Meera Nair', email: 'meera.nair@hourstay.com', password: 'admin@123', role: 'admin', mobile: '+91 97444 88321', propertyId: 'HS-UDA', status: 'Active' },
+  { name: 'Joaquim Fernandes', email: 'joaquim@hourstay.com', password: 'admin@123', role: 'admin', mobile: '+91 98221 44556', propertyId: 'HS-GOA', status: 'Active' },
+  { name: 'Anand Pillai', email: 'anand.pillai@hourstay.com', password: 'admin@123', role: 'admin', mobile: '+91 94470 55667', propertyId: 'HS-KER', status: 'Active' },
+  { name: 'Sanjana Kapoor', email: 'sanjana@hourstay.com', password: 'admin@123', role: 'admin', mobile: '+91 98110 22334', propertyId: 'HS-DEL', status: 'Suspended' },
+  { name: 'Rehan Shaikh', email: 'rehan@hourstay.com', password: 'admin@123', role: 'admin', mobile: '+91 99300 77889', propertyId: 'HS-MUM', status: 'Active' }
 ];
 
 const SEED_PROPERTIES = [

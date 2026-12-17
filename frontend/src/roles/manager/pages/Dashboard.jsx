@@ -20,32 +20,35 @@ import { ExtendStayModal, ExtendStayButton } from "@/components/common/ExtendSta
 import { isToday, formatDisplayDate, parseDateSafe } from "@/utils/dateUtils";
 import { extractRoomNumber, calculateRoomKPIs, normalizeRoomList } from "@/utils/roomUtils";
 
-// Premium stat card component
-function PremiumStatCard({ label, value, delta = 4, hint, icon: Icon, accentColor = "#0d1b2a" }) {
+// Stat card component matching Super Admin design
+function PremiumStatCard({ label, value, delta = 4, hint, icon: Icon }) {
   const isPositive = delta >= 0;
   return (
-    <div
-      style={{ "--accent-color": accentColor }}
-      className="PremiumStatCard bg-white rounded-xl border border-muted p-4 shadow-soft transition-all duration-300 hover:-translate-y-1 hover:shadow-lift relative overflow-hidden flex flex-col justify-between min-h-[120px] h-full text-left"
-    >
-      <div className="flex items-start justify-between">
-        <div className="flex-1 min-w-0">
-          <div className="min-h-5 sm:h-8 flex items-start">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground leading-tight">{label}</p>
-          </div>
-          <h3 className="mt-1.5 font-sans text-lg font-bold text-slate-800 leading-none tracking-tight tabular-nums whitespace-nowrap">{value}</h3>
+    <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md flex flex-col justify-between text-left">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0 flex-1">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 truncate">
+            {label}
+          </p>
+          <h3 className="mt-2 font-sans text-2xl font-bold text-slate-900 leading-none tracking-tight tabular-nums whitespace-nowrap">
+            {value}
+          </h3>
         </div>
         {Icon && (
-          <span className="grid size-8 place-items-center rounded-lg bg-muted/65 text-navy-deep shrink-0 ml-3">
-            <Icon className="size-4" />
+          <span className="grid size-10 place-items-center rounded-xl bg-blue-50 text-blue-600 shrink-0">
+            <Icon className="size-5" />
           </span>
         )}
       </div>
-      <div className="mt-auto pt-2 flex items-center gap-1.5 text-[10px] h-4">
-        <span className={`inline-flex items-center gap-0.5 font-bold shrink-0 ${isPositive ? "text-success" : "text-destructive"}`}>
+      <div className="mt-3.5 flex items-center justify-between gap-2">
+        {hint && (
+          <p className="text-xs font-medium text-slate-500 truncate">
+            {hint}
+          </p>
+        )}
+        <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold border ${isPositive ? "bg-emerald-50 text-emerald-700 border-emerald-200/70" : "bg-rose-50 text-rose-700 border-rose-200/70"}`}>
           {isPositive ? "+" : ""}{delta}%
         </span>
-        {hint && <span className="text-[10px] text-muted-foreground truncate">{hint}</span>}
       </div>
     </div>
   );

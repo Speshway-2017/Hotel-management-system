@@ -93,124 +93,117 @@ class _GuestLayoutState extends State<GuestLayout> {
       backgroundColor: const Color(0xFFF8FAFC),
       appBar: _currentIndex == 2
           ? AppBar(
-              backgroundColor: navy,
+              backgroundColor: Colors.white,
               surfaceTintColor: Colors.transparent,
               elevation: 0,
               scrolledUnderElevation: 0,
               automaticallyImplyLeading: false,
               titleSpacing: 16,
-        title: Row(
-          children: [
-            // White rounded container with logo
-            Container(
-              width: 36,
-              height: 36,
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(10),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withAlpha(50),
-                    blurRadius: 6,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
+              bottom: const PreferredSize(
+                preferredSize: Size.fromHeight(1),
+                child: Divider(height: 1, thickness: 1, color: Color(0xFFE2E8F0)),
               ),
-              padding: const EdgeInsets.all(5),
-              child: Image.asset(
-                'assets/logo.png',
-                fit: BoxFit.contain,
-                errorBuilder: (_, _, _) => const Icon(
-                  Icons.hotel_rounded,
-                  size: 20,
-                  color: navy,
-                ),
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.center,
+              title: Row(
                 children: [
-                  RichText(
-                    text: const TextSpan(
+                  Container(
+                    width: 36,
+                    height: 36,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF8FAFC),
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: const Color(0xFFE2E8F0)),
+                    ),
+                    padding: const EdgeInsets.all(6),
+                    child: Image.asset(
+                      'assets/logo.png',
+                      fit: BoxFit.contain,
+                      errorBuilder: (_, _, _) => const Icon(
+                        Icons.hotel_rounded,
+                        size: 20,
+                        color: navy,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        TextSpan(
-                          text: 'Hour',
-                          style: TextStyle(
-                            fontSize: 16.5,
-                            fontWeight: FontWeight.w800,
-                            color: cream,
-                            letterSpacing: -0.3,
+                        RichText(
+                          text: const TextSpan(
+                            children: [
+                              TextSpan(
+                                text: 'Hour ',
+                                style: TextStyle(
+                                  fontSize: 16.5,
+                                  fontWeight: FontWeight.w800,
+                                  color: Color(0xFF0D1B2A),
+                                  letterSpacing: -0.3,
+                                ),
+                              ),
+                              TextSpan(
+                                text: 'Stay',
+                                style: TextStyle(
+                                  fontSize: 16.5,
+                                  fontWeight: FontWeight.w800,
+                                  color: Color(0xFF2563EB),
+                                  letterSpacing: -0.3,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                        TextSpan(
-                          text: ' ',
-                        ),
-                        TextSpan(
-                          text: 'Stay',
-                          style: TextStyle(
-                            fontSize: 16.5,
-                            fontWeight: FontWeight.w800,
-                            color: gold,
-                            letterSpacing: -0.3,
+                        const SizedBox(height: 1),
+                        Text(
+                          subtitleText,
+                          style: const TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w500,
+                            color: Color(0xFF64748B),
+                            letterSpacing: -0.1,
                           ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ],
                     ),
                   ),
-                  const SizedBox(height: 1),
-                  Text(
-                    subtitleText,
-                    style: const TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w500,
-                      color: Color(0xB3FFF7E6),
-                      letterSpacing: -0.1,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
                 ],
               ),
-            ),
-          ],
-        ),
-        actions: [
-          // Notifications Action Button
-          Padding(
-            padding: const EdgeInsets.only(right: 8),
-            child: IconButton(
-              icon: Badge(
-                isLabelVisible: unreadNotifs > 0,
-                backgroundColor: badgeRed,
-                textColor: Colors.white,
-                label: Text(
-                  unreadNotifs > 99 ? '99+' : '$unreadNotifs',
-                  style: const TextStyle(fontSize: 9, fontWeight: FontWeight.bold),
+              actions: [
+                Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: IconButton(
+                    icon: Badge(
+                      isLabelVisible: unreadNotifs > 0,
+                      backgroundColor: badgeRed,
+                      textColor: Colors.white,
+                      label: Text(
+                        unreadNotifs > 99 ? '99+' : '$unreadNotifs',
+                        style: const TextStyle(fontSize: 9, fontWeight: FontWeight.bold),
+                      ),
+                      child: const Icon(
+                        Icons.notifications_outlined,
+                        color: Color(0xFF0D1B2A),
+                        size: 24,
+                      ),
+                    ),
+                    tooltip: 'Notifications',
+                    onPressed: () {
+                      if (user == null) {
+                        _navigateToLogin();
+                      } else {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(builder: (_) => const GuestNotificationsScreen()),
+                        );
+                      }
+                    },
+                  ),
                 ),
-                child: const Icon(
-                  Icons.notifications_outlined,
-                  color: cream,
-                  size: 24,
-                ),
-              ),
-              tooltip: 'Notifications',
-              onPressed: () {
-                if (user == null) {
-                  _navigateToLogin();
-                } else {
-                  Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => const GuestNotificationsScreen()),
-                  );
-                }
-              },
-            ),
-          ),
-        ],
-      )
-    : null,
+              ],
+            )
+          : null,
       body: Stack(
         children: [
           Positioned.fill(

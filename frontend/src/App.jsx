@@ -10,6 +10,7 @@ import { authService } from "./services/auth";
 import { Route as Home } from "./pages/Home";
 import { Route as About } from "./pages/About";
 import { Route as Features } from "./pages/Features";
+import { Route as Pricing } from "./pages/Pricing";
 import { Route as Contact } from "./pages/Contact";
 import { Route as Search } from "./pages/Search";
 import { Route as RoomDetails } from "./pages/RoomDetails";
@@ -361,6 +362,7 @@ export default function App() {
           <Route path="/" element={<RouteWrapper routeObj={Home} />} />
           <Route path="/about" element={<RouteWrapper routeObj={About} />} />
           <Route path="/features" element={<RouteWrapper routeObj={Features} />} />
+          <Route path="/pricing" element={<RouteWrapper routeObj={Pricing} />} />
           <Route path="/contact" element={<RouteWrapper routeObj={Contact} />} />
           <Route path="/search" element={<RouteWrapper routeObj={Search} />} />
           <Route path="/hotels" element={<RouteWrapper routeObj={Search} />} />

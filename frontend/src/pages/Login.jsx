@@ -18,7 +18,7 @@ export const Route = createFileRoute("/login")({
       footer={
         <>
           New to Hour Stay?{" "}
-          <Link to="/register" className="font-medium text-purple hover:underline">Create an account</Link>
+          <Link to="/register" className="font-semibold text-blue-600 hover:underline">Create an account</Link>
         </>
       }
     />

@@ -230,7 +230,7 @@ function Home() {
   return (
     <SiteLayout>
       {/* Dynamic Hero Slider */}
-      <section id="hero" className="relative w-full overflow-hidden bg-navy py-12 md:py-20 lg:py-24">
+      <section id="hero" className="relative w-full overflow-hidden bg-[#071422] py-14 md:py-20 lg:py-24">
         <div className="absolute inset-0 z-0">
           {dynamicSlides.map((slide, idx) => (
             <div
@@ -242,26 +242,72 @@ function Home() {
               <img
                 src={slide.image}
                 alt={slide.title}
-                className="h-full w-full object-cover"
+                className="h-full w-full object-cover brightness-105 contrast-[1.04] saturate-[1.1]"
               />
-              <div className="absolute inset-0 bg-linear-to-r from-navy/95 via-navy/70 to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-r from-[#071422]/92 via-[#0A192F]/55 to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#071422]/65 via-transparent to-transparent" />
             </div>
           ))}
         </div>
 
-        <div className="relative z-10 mx-auto flex max-w-7xl flex-col gap-10 px-4 sm:px-6">
-          <div className="max-w-3xl text-left">
-            <h1 className="font-display text-4xl leading-[1.1] font-bold text-cream sm:text-6xl">
-              {homeData.title}
+        {/* Subtle bottom-right gold-trimmed wave accent */}
+        <svg
+          className="pointer-events-none absolute bottom-0 right-0 w-72 sm:w-96 h-24 z-10 opacity-90"
+          viewBox="0 0 400 100"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <path d="M40,100 Q220,25 400,0 L400,100 Z" fill="#F5C06A" fillOpacity="0.22" />
+          <path d="M85,100 Q245,35 400,12 L400,100 Z" fill="#0A192F" fillOpacity="0.65" />
+          <path d="M40,100 Q220,25 400,0" stroke="#F5C06A" strokeWidth="2" fill="none" strokeOpacity="0.75" />
+        </svg>
+
+        <div className="relative z-10 mx-auto flex max-w-7xl flex-col gap-8 px-4 sm:px-6">
+          <div className="max-w-3xl text-left drop-shadow-[0_2px_12px_rgba(7,20,34,0.7)]">
+            <span className="inline-flex items-center gap-2 rounded-full border border-[#F5C06A]/50 bg-[#071422]/55 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-[#F5C06A] backdrop-blur-sm">
+              <Hotel className="size-3.5" />
+              INDIAN HOSPITALITY PLATFORM
+            </span>
+
+            <h1 className="mt-5 font-display text-4xl leading-[1.12] font-bold text-white sm:text-5xl lg:text-6xl">
+              {homeData.title === "The calm operating system for Indian hospitality" ? (
+                <>
+                  The calm operating system for{" "}
+                  <span className="italic text-[#F5C06A] underline decoration-[#F5C06A]/70 decoration-2 underline-offset-8">
+                    Indian hospitality
+                  </span>
+                </>
+              ) : (
+                homeData.title
+              )}
             </h1>
-            <p className="mt-6 max-w-2xl text-base leading-relaxed text-gray-300 sm:text-xl font-ui">
+
+            <p className="mt-5 max-w-xl text-sm leading-relaxed text-slate-200/90 sm:text-base font-ui">
               {homeData.description}
             </p>
+
+            {/* 3 Feature Highlights */}
+            <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 text-xs sm:text-sm font-medium text-slate-100">
+              <span className="inline-flex items-center gap-2">
+                <CalendarDays className="size-4 text-[#F5C06A]" />
+                Unified Bookings
+              </span>
+              <span className="hidden sm:inline-block h-4 w-px bg-white/20" />
+              <span className="inline-flex items-center gap-2">
+                <Landmark className="size-4 text-[#F5C06A]" />
+                Front Desk &amp; Billing
+              </span>
+              <span className="hidden sm:inline-block h-4 w-px bg-white/20" />
+              <span className="inline-flex items-center gap-2">
+                <TrendingUp className="size-4 text-[#F5C06A]" />
+                OTA &amp; Inventory Sync
+              </span>
+            </div>
           </div>
 
           {/* Quick Search Card embedded directly inside the hero flow */}
           <div className="w-full max-w-4xl">
-            <div className="rounded-xl border border-cream/10 bg-white/95 p-5 shadow-lift sm:p-6 backdrop-blur-sm">
+            <div className="rounded-2xl border border-white/20 bg-white p-4 shadow-2xl sm:p-5">
               {!settings.publicBookingsEnabled ? (
                 <div className="text-center py-4 text-navy font-semibold flex flex-col items-center gap-1.5 font-ui">
                   <ShieldAlert className="size-8 text-gold" />
@@ -269,12 +315,12 @@ function Home() {
                   <p className="text-xs text-gray-500 font-medium">Please contact our reservation desk or front office directly to book a room.</p>
                 </div>
               ) : (
-                <form onSubmit={handleHeroSearchSubmit} className="grid gap-4 sm:grid-cols-4">
+                <form onSubmit={handleHeroSearchSubmit} className="grid gap-3 sm:grid-cols-4">
                   <label className="block text-left">
-                    <span className="text-[10px] font-bold uppercase tracking-widest text-gray-500 font-ui">Destination</span>
+                    <span className="text-[10px] font-bold uppercase tracking-widest text-slate-500 font-ui">Destination</span>
                     <span className="relative mt-1.5 block">
-                      <MapPin className="pointer-events-none absolute left-3 top-1/2 size-4.5 -translate-y-1/2 text-navy/50" />
-                      <Input 
+                      <MapPin className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
+                      <Input
                         type="search"
                         role="searchbox"
                         isSearch={true}
@@ -282,45 +328,45 @@ function Home() {
                         aria-label="Search destination"
                         value={heroLocation}
                         onChange={e => setHeroLocation(e.target.value)}
-                        className="h-12 border-navy/10 bg-cream/10 pl-10 focus-visible:ring-gold text-navy font-semibold text-xs" 
-                        placeholder="Hyderabad, Jaipur, Goa..." 
+                        className="h-11 rounded-xl border border-slate-200 bg-slate-50/70 pl-9 focus-visible:ring-blue-600 text-navy font-semibold text-xs"
+                        placeholder="Hyderabad, Jaipur, ..."
                       />
                     </span>
                   </label>
                   <label className="block text-left">
-                    <span className="text-[10px] font-bold uppercase tracking-widest text-gray-500 font-ui">Check-in Date</span>
+                    <span className="text-[10px] font-bold uppercase tracking-widest text-slate-500 font-ui">Check-in Date</span>
                     <span className="relative mt-1.5 block">
-                      <CalendarDays className="pointer-events-none absolute left-3 top-1/2 size-4.5 -translate-y-1/2 text-navy/50" />
-                      <Input 
-                        type={heroCheckIn ? "date" : "text"} 
+                      <CalendarDays className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
+                      <Input
+                        type={heroCheckIn ? "date" : "text"}
                         placeholder="dd-mm-yyyy"
                         onFocus={(e) => { e.target.type = "date"; try { e.target.showPicker(); } catch(_) {} }}
                         onBlur={(e) => { if (!e.target.value) e.target.type = "text"; }}
                         value={heroCheckIn}
                         onChange={e => setHeroCheckIn(e.target.value)}
-                        className="h-12 border-navy/10 bg-cream/10 pl-10 focus-visible:ring-gold text-xs text-navy font-semibold placeholder:text-gray-400" 
+                        className="h-11 rounded-xl border border-slate-200 bg-slate-50/70 pl-9 focus-visible:ring-blue-600 text-xs text-navy font-semibold placeholder:text-slate-400"
                       />
                     </span>
                   </label>
                   <label className="block text-left">
-                    <span className="text-[10px] font-bold uppercase tracking-widest text-gray-500 font-ui">Check-out Date</span>
+                    <span className="text-[10px] font-bold uppercase tracking-widest text-slate-500 font-ui">Check-out Date</span>
                     <span className="relative mt-1.5 block">
-                      <CalendarDays className="pointer-events-none absolute left-3 top-1/2 size-4.5 -translate-y-1/2 text-navy/50" />
-                      <Input 
-                        type={heroCheckOut ? "date" : "text"} 
+                      <CalendarDays className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
+                      <Input
+                        type={heroCheckOut ? "date" : "text"}
                         placeholder="dd-mm-yyyy"
                         onFocus={(e) => { e.target.type = "date"; try { e.target.showPicker(); } catch(_) {} }}
                         onBlur={(e) => { if (!e.target.value) e.target.type = "text"; }}
                         value={heroCheckOut}
                         onChange={e => setHeroCheckOut(e.target.value)}
-                        className="h-12 border-navy/10 bg-cream/10 pl-10 focus-visible:ring-gold text-xs text-navy font-semibold placeholder:text-gray-400" 
+                        className="h-11 rounded-xl border border-slate-200 bg-slate-50/70 pl-9 focus-visible:ring-blue-600 text-xs text-navy font-semibold placeholder:text-slate-400"
                       />
                     </span>
                   </label>
                   <div className="flex items-end">
-                    <Button 
-                      type="submit" 
-                      className="h-12 w-full rounded-md bg-navy text-cream hover:bg-navy/90 font-bold gap-2 shadow-soft cursor-pointer text-xs border-none"
+                    <Button
+                      type="submit"
+                      className="h-11 w-full rounded-xl bg-[#071422] text-white hover:bg-[#0D1B2A] font-semibold gap-2 shadow-sm cursor-pointer text-xs border-none"
                     >
                       <SearchIcon className="size-4" /> Search Rooms
                     </Button>
@@ -330,15 +376,32 @@ function Home() {
             </div>
           </div>
 
-          {/* Slider Caption (Dots Removed) */}
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-end border-t border-cream/15 pt-6">
+          {/* Bottom Trust Indicators & Active Slide Caption */}
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between pt-2">
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-white/95 font-ui drop-shadow-[0_1px_6px_rgba(7,20,34,0.8)]">
+              <span className="inline-flex items-center gap-2">
+                <ShieldCheck className="size-4 text-[#F5C06A]" />
+                Trusted by Hotels Across India
+              </span>
+              <span className="hidden sm:inline-block h-4 w-px bg-white/20" />
+              <span className="inline-flex items-center gap-2">
+                <Zap className="size-4 text-[#F5C06A]" />
+                Fast &amp; Reliable Operations
+              </span>
+              <span className="hidden sm:inline-block h-4 w-px bg-white/20" />
+              <span className="inline-flex items-center gap-2">
+                <Clock className="size-4 text-[#F5C06A]" />
+                Dedicated 24/7 Support
+              </span>
+            </div>
+
             {(() => {
               const activeSlide = dynamicSlides[currentSlide] || dynamicSlides[0] || slides[0] || {};
               return (
-                <div className="text-right text-xs sm:text-sm">
-                  <span className="text-gold font-semibold tracking-wider uppercase">{activeSlide.tagline || "Luxury Stays"}</span>
-                  <span className="mx-2 text-cream/35">|</span>
-                  <span className="text-gray-300 font-ui">{activeSlide.title || "Hour Stay"}, {activeSlide.location || "India"}</span>
+                <div className="inline-flex items-center text-left sm:text-right text-xs rounded-full bg-[#071422]/55 backdrop-blur-md border border-white/15 px-3.5 py-1.5">
+                  <span className="text-[#F5C06A] font-semibold tracking-wider uppercase">{activeSlide.tagline || "Luxury Stays"}</span>
+                  <span className="mx-2 text-white/35">|</span>
+                  <span className="text-white/95 font-ui">{activeSlide.title || "Hour Stay"}, {activeSlide.location || "India"}</span>
                 </div>
               );
             })()}

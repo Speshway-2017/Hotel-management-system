@@ -923,65 +923,58 @@ class _GuestHomeScreenState extends State<GuestHomeScreen> {
     const services = [
       _GuestServiceItem(
         title: 'Flexible Hourly Stays',
-        description: 'Book 3h, 6h, 12h or 24h stays tailored to transit, business, or leisure.',
-        icon: Icons.access_time_filled_rounded,
-        color: Color(0xFF4F46E5),
-        bgColor: Color(0xFFEEF2FF),
+        description: 'Book 3h, 6h, 12h, or 24h slots.',
+        icon: Icons.schedule_rounded,
+        color: Color(0xFF2563EB),
+        bgColor: Color(0xFFEFF6FF),
       ),
       _GuestServiceItem(
-        title: '24/7 Front Desk & Concierge',
-        description: 'Seamless check-in, travel assistance, luggage hold, and 24/7 support.',
+        title: '24/7 Concierge',
+        description: 'Express check-in & round-the-clock help.',
         icon: Icons.support_agent_rounded,
-        color: Color(0xFF0D9488),
-        bgColor: Color(0xFFCCFBF1),
+        color: Color(0xFF2563EB),
+        bgColor: Color(0xFFEFF6FF),
       ),
       _GuestServiceItem(
-        title: 'Gourmet In-Room Dining',
-        description: 'Multi-cuisine delicacies, hot morning breakfast, and round-the-clock service.',
-        icon: Icons.restaurant_rounded,
-        color: Color(0xFFD97706),
-        bgColor: Color(0xFFFEF3C7),
+        title: 'In-Room Dining',
+        description: 'Fresh meals delivered to your room.',
+        icon: Icons.restaurant_menu_rounded,
+        color: Color(0xFF2563EB),
+        bgColor: Color(0xFFEFF6FF),
       ),
       _GuestServiceItem(
-        title: 'High-Speed Fiber Wi-Fi',
-        description: 'Fast, secure enterprise Wi-Fi in all luxury rooms, suites, and public lounges.',
+        title: 'High-Speed Wi-Fi',
+        description: 'Fast, secure fiber across all rooms.',
         icon: Icons.wifi_rounded,
         color: Color(0xFF2563EB),
-        bgColor: Color(0xFFDBEAFE),
-      ),
-      _GuestServiceItem(
-        title: 'Swimming Pool & Spa',
-        description: 'Rooftop infinity pool, steam sauna facilities, and revitalizing spa therapies.',
-        icon: Icons.pool_rounded,
-        color: Color(0xFF059669),
-        bgColor: Color(0xFFD1FAE5),
-      ),
-      _GuestServiceItem(
-        title: 'Valet Parking & Transit',
-        description: 'Complimentary secure valet parking with airport pick-up & drop-off options.',
-        icon: Icons.local_parking_rounded,
-        color: Color(0xFF7C3AED),
-        bgColor: Color(0xFFEDE9FE),
-      ),
-      _GuestServiceItem(
-        title: '100% Sanitized Guarantee',
-        description: 'Hospital-grade deep cleaning, sealed sanitized rooms, and fresh linens.',
-        icon: Icons.verified_user_rounded,
-        color: Color(0xFF0284C7),
-        bgColor: Color(0xFFE0F2FE),
-      ),
-      _GuestServiceItem(
-        title: 'Digital Invoicing & Folio',
-        description: 'Transparent GST billing, instant digital receipts, and one-tap checkout.',
-        icon: Icons.receipt_long_rounded,
-        color: Color(0xFFC026D3),
-        bgColor: Color(0xFFFAE8FF),
+        bgColor: Color(0xFFEFF6FF),
       ),
     ];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        // Greeting Header
+        const Text(
+          '👋 Hello, Guest!',
+          style: TextStyle(
+            fontSize: 22,
+            fontWeight: FontWeight.w800,
+            color: Color(0xFF0D1B2A),
+            letterSpacing: -0.4,
+          ),
+        ),
+        const SizedBox(height: 3),
+        const Text(
+          'Find and book your perfect stay by the hour.',
+          style: TextStyle(
+            fontSize: 13.5,
+            fontWeight: FontWeight.w500,
+            color: Color(0xFF64748B),
+          ),
+        ),
+        const SizedBox(height: 14),
+
         // 1. Welcome Hero Banner
         _buildGuestModeHeroBanner(context),
         const SizedBox(height: 18),
@@ -989,19 +982,19 @@ class _GuestHomeScreenState extends State<GuestHomeScreen> {
         // 2. Section Header: Features & Services
         _buildSectionHeader(
           title: 'Features & Guest Services',
-          subtitle: 'World-class hospitality, amenities & luxury comforts',
+          subtitle: 'Essential comforts for every stay',
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 12),
 
-        // 3. 2-Column Grid of Service Cards
+        // 3. Clean 2x2 Grid of Core Service Cards
         GridView.builder(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
           gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: 2,
-            crossAxisSpacing: 10,
-            mainAxisSpacing: 10,
-            childAspectRatio: 0.98,
+            crossAxisSpacing: 12,
+            mainAxisSpacing: 12,
+            childAspectRatio: 1.22,
           ),
           itemCount: services.length,
           itemBuilder: (context, index) {
@@ -1020,160 +1013,129 @@ class _GuestHomeScreenState extends State<GuestHomeScreen> {
   Widget _buildGuestModeHeroBanner(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(18),
+      height: 190,
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF0D1B2A), Color(0xFF1E293B)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: gold.withAlpha(120), width: 1.2),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withAlpha(40),
-            blurRadius: 14,
-            offset: const Offset(0, 4),
+            color: const Color(0xFF0D1B2A).withAlpha(16),
+            blurRadius: 16,
+            offset: const Offset(0, 6),
           ),
         ],
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4.5),
-                decoration: BoxDecoration(
-                  color: gold.withAlpha(30),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: gold.withAlpha(140)),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(17),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            // Hotel Image (network with bundled local fallback so it is always visible)
+            Image.network(
+              'https://images.unsplash.com/photo-1611892440504-42a792e24d32?w=1000&auto=format&fit=crop&q=80',
+              fit: BoxFit.cover,
+              alignment: Alignment.center,
+              errorBuilder: (_, _, _) => Image.asset(
+                'assets/retreat_kerala.png',
+                fit: BoxFit.cover,
+              ),
+            ),
+
+            // Subtle bottom-only gradient so the hotel image stays bright & clearly visible
+            Container(
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [
+                    Colors.transparent,
+                    Color(0x260D1B2A),
+                    Color(0xB80D1B2A),
+                  ],
+                  stops: [0.35, 0.65, 1.0],
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
                 ),
-                child: const Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(Icons.stars_rounded, size: 14, color: gold),
-                    SizedBox(width: 5),
-                    Text(
-                      'PREMIUM HOSPITALITY',
+              ),
+            ),
+
+            // Minimal, professional bottom overlay (Title + Explore CTA only)
+            Positioned(
+              left: 16,
+              right: 16,
+              bottom: 16,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Expanded(
+                    child: Text(
+                      'Quality Stays\nby the Hour',
                       style: TextStyle(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w900,
-                        color: gold,
-                        letterSpacing: 0.8,
+                        fontSize: 19,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white,
+                        height: 1.2,
+                        letterSpacing: -0.3,
                       ),
                     ),
-                  ],
-                ),
-              ),
-              InkWell(
-                onTap: () => _onBookStayTapped(context),
-                borderRadius: BorderRadius.circular(10),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                  decoration: BoxDecoration(
-                    color: gold,
+                  ),
+                  const SizedBox(width: 12),
+                  InkWell(
+                    onTap: () => _onBookStayTapped(context),
                     borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: const Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        'Explore',
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w900,
-                          color: navy,
-                        ),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(10),
                       ),
-                      SizedBox(width: 3),
-                      Icon(Icons.arrow_forward_rounded, size: 12, color: navy),
-                    ],
+                      child: const Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            'Explore',
+                            style: TextStyle(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w700,
+                              color: Color(0xFF0D1B2A),
+                            ),
+                          ),
+                          SizedBox(width: 5),
+                          Icon(
+                            Icons.arrow_forward_rounded,
+                            size: 14,
+                            color: Color(0xFF0D1B2A),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
-                ),
+                ],
               ),
-            ],
-          ),
-          const SizedBox(height: 14),
-          const Text(
-            'Luxury Stays by the Hour',
-            style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.w900,
-              color: white,
-              letterSpacing: -0.4,
             ),
-          ),
-          const SizedBox(height: 5),
-          const Text(
-            'Experience seamless check-in, flexible hourly tariffs, and 5-star hotel comforts across India.',
-            style: TextStyle(
-              fontSize: 12,
-              color: Color(0xFFCBD5E1),
-              fontWeight: FontWeight.w500,
-              height: 1.4,
-            ),
-          ),
-          const SizedBox(height: 14),
-          // Stats Row
-          Row(
-            children: [
-              _buildHeroStatPill('500+ Rooms', Icons.hotel_rounded),
-              const SizedBox(width: 8),
-              _buildHeroStatPill('4.9 ★ Rating', Icons.star_rounded),
-              const SizedBox(width: 8),
-              _buildHeroStatPill('24/7 Support', Icons.headset_mic_rounded),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildHeroStatPill(String label, IconData icon) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: Colors.white.withAlpha(18),
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: Colors.white.withAlpha(30)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 12, color: gold),
-          const SizedBox(width: 4),
-          Text(
-            label,
-            style: const TextStyle(
-              fontSize: 10,
-              fontWeight: FontWeight.w700,
-              color: cream,
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
 
   Widget _buildServiceCard(_GuestServiceItem item) {
     return Container(
-      padding: const EdgeInsets.all(13),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: white,
+        color: Colors.white,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: cardBorder),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withAlpha(6),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
+            color: const Color(0xFF0D1B2A).withAlpha(8),
+            blurRadius: 10,
+            offset: const Offset(0, 3),
           ),
         ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Container(
             padding: const EdgeInsets.all(8),
@@ -1181,33 +1143,31 @@ class _GuestHomeScreenState extends State<GuestHomeScreen> {
               color: item.bgColor,
               borderRadius: BorderRadius.circular(10),
             ),
-            child: Icon(item.icon, size: 18, color: item.color),
+            child: Icon(item.icon, size: 19, color: item.color),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 10),
           Text(
             item.title,
             style: const TextStyle(
-              fontSize: 12.5,
-              fontWeight: FontWeight.w800,
-              color: navy,
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+              color: Color(0xFF0D1B2A),
               letterSpacing: -0.2,
             ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
-          const SizedBox(height: 3),
-          Expanded(
-            child: Text(
-              item.description,
-              style: const TextStyle(
-                fontSize: 10.5,
-                color: muted,
-                fontWeight: FontWeight.w500,
-                height: 1.35,
-              ),
-              maxLines: 3,
-              overflow: TextOverflow.ellipsis,
+          const SizedBox(height: 4),
+          Text(
+            item.description,
+            style: const TextStyle(
+              fontSize: 11.5,
+              color: Color(0xFF64748B),
+              fontWeight: FontWeight.w400,
+              height: 1.35,
             ),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
           ),
         ],
       ),
@@ -1234,14 +1194,14 @@ class _GuestHomeScreenState extends State<GuestHomeScreen> {
         children: [
           const Row(
             children: [
-              Icon(Icons.shield_rounded, size: 16, color: purple),
-              SizedBox(width: 6),
+              Icon(Icons.verified_outlined, size: 17, color: Color(0xFF2563EB)),
+              SizedBox(width: 7),
               Text(
                 'Why Choose Hour Stay?',
                 style: TextStyle(
                   fontSize: 14,
-                  fontWeight: FontWeight.w800,
-                  color: navy,
+                  fontWeight: FontWeight.w700,
+                  color: Color(0xFF0D1B2A),
                 ),
               ),
             ],

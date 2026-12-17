@@ -3,14 +3,14 @@ import 'package:flutter/foundation.dart';
 
 class ApiEndpoints {
   // Local PC network configuration for physical device testing
-  static const String localHostIp = '192.168.88.17';
+  static const String localHostIp = '10.50.72.74';
   static const String localPort = '5000';
 
   // Environment URLs
-  static const String devBaseUrl = 'http://192.168.88.17:5000/api';
+  static const String devBaseUrl = 'http://$localHostIp:$localPort/api';
   static const String productionBaseUrl = 'https://booknstay.speshway.site/api';
 
-  static const String devSocketUrl = 'http://192.168.88.17:5000';
+  static const String devSocketUrl = 'http://$localHostIp:$localPort';
   static const String productionSocketUrl = 'https://booknstay.speshway.site';
 
   // Build mode awareness

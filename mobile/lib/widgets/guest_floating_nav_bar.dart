@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:hour_stay_mobile/colours.dart';
 
 class GuestBottomNav extends StatelessWidget {
   final int currentIndex;
@@ -66,12 +65,14 @@ class GuestBottomNav extends StatelessWidget {
               height: barHeight + bottomInset,
               padding: EdgeInsets.only(bottom: bottomInset > 0 ? bottomInset : 4),
               decoration: BoxDecoration(
-                color: navy,
+                color: Colors.white,
+                border: const Border(
+                  top: BorderSide(color: Color(0xFFE2E8F0), width: 1),
+                ),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withAlpha(64),
-                    blurRadius: 18,
-                    spreadRadius: 2,
+                    color: const Color(0xFF0D1B2A).withAlpha(14),
+                    blurRadius: 16,
                     offset: const Offset(0, -4),
                   ),
                 ],
@@ -106,28 +107,16 @@ class GuestBottomNav extends StatelessWidget {
                 width: raisedDiameter,
                 height: raisedDiameter,
                 decoration: BoxDecoration(
-                  color: cream,
+                  color: const Color(0xFF2563EB),
                   shape: BoxShape.circle,
                   border: Border.all(
-                    color: gold,
-                    width: 2.0,
+                    color: Colors.white,
+                    width: 3.0,
                   ),
                   boxShadow: [
                     BoxShadow(
-                      color: purple.withAlpha(90),
-                      blurRadius: 16,
-                      spreadRadius: 2,
-                      offset: const Offset(0, 4),
-                    ),
-                    BoxShadow(
-                      color: gold.withAlpha(128),
-                      blurRadius: 12,
-                      spreadRadius: 1,
-                      offset: const Offset(0, 2),
-                    ),
-                    BoxShadow(
-                      color: Colors.black.withAlpha(64),
-                      blurRadius: 8,
+                      color: const Color(0xFF2563EB).withAlpha(70),
+                      blurRadius: 14,
                       offset: const Offset(0, 4),
                     ),
                   ],
@@ -140,8 +129,8 @@ class GuestBottomNav extends StatelessWidget {
                     child: Icon(
                       items[currentIndex].activeIcon,
                       key: ValueKey<int>(currentIndex),
-                      color: navy,
-                      size: 26,
+                      color: Colors.white,
+                      size: 24,
                     ),
                   ),
                 ),
@@ -183,8 +172,8 @@ class GuestBottomNav extends StatelessWidget {
             if (!selected) ...[
               Icon(
                 item.icon,
-                size: 23,
-                color: muted,
+                size: 22,
+                color: const Color(0xFF64748B),
               ),
               const SizedBox(height: 4),
               Text(
@@ -192,7 +181,7 @@ class GuestBottomNav extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
-                  color: muted,
+                  color: Color(0xFF64748B),
                   fontSize: 10.5,
                   fontWeight: FontWeight.w500,
                   letterSpacing: -0.1,
@@ -206,7 +195,7 @@ class GuestBottomNav extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
-                  color: cream,
+                  color: Color(0xFF2563EB),
                   fontSize: 10.5,
                   fontWeight: FontWeight.w700,
                   letterSpacing: -0.1,

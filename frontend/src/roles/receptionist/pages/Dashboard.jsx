@@ -35,26 +35,25 @@ import { receptionCache } from "@/services/receptionCache";
 
 export { FrontDeskDashboardRoute as Route };
 
-function PremiumStatCard({ label, value, hint, icon: Icon, accentColor = "#0d1b2a" }) {
+function PremiumStatCard({ label, value, hint, icon: Icon }) {
   return (
-    <div
-      style={{ "--accent-color": accentColor }}
-      className="PremiumStatCard bg-white rounded-xl border border-muted p-4 shadow-soft transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lift relative overflow-hidden flex flex-col justify-between min-h-[110px] h-full text-left font-ui"
-    >
-      <div className="flex items-start justify-between">
-        <div className="flex-1 min-w-0">
-          <p className="text-[9px] font-bold uppercase tracking-widest text-muted-foreground leading-tight truncate">{label}</p>
-          <h3 className="mt-2 font-sans text-base font-bold text-slate-800 leading-none tracking-tight tabular-nums truncate">{value}</h3>
+    <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md flex flex-col justify-between text-left font-ui">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0 flex-1">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 truncate">{label}</p>
+          <h3 className="mt-2 font-sans text-2xl font-bold text-slate-900 leading-none tracking-tight tabular-nums truncate">{value}</h3>
         </div>
         {Icon && (
-          <span className="grid size-7 place-items-center rounded-lg bg-muted/65 text-navy-deep shrink-0 ml-2">
-            <Icon className="size-3.5" />
+          <span className="grid size-10 place-items-center rounded-xl bg-blue-50 text-blue-600 shrink-0">
+            <Icon className="size-5" />
           </span>
         )}
       </div>
-      <div className="mt-auto pt-2 text-[9.5px] text-muted-foreground truncate">
-        {hint}
-      </div>
+      {hint && (
+        <p className="mt-3.5 text-xs font-medium text-slate-500 truncate">
+          {hint}
+        </p>
+      )}
     </div>
   );
 }

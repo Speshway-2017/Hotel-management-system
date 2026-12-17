@@ -1229,37 +1229,37 @@ td {
  * SUPER SA SIDEBAR COLOR SCHEME PRESERVATION RESETS
  * ==========================================
  */
-.dashboard-theme aside,
-.dashboard-theme aside *,
-.dashboard-theme [class*="lg:hidden"] .fixed,
-.dashboard-theme [class*="lg:hidden"] .fixed * {
+.dashboard-theme aside:not(.light-sidebar),
+.dashboard-theme aside:not(.light-sidebar) *,
+.dashboard-theme [class*="lg:hidden"] .fixed:not(.light-sidebar),
+.dashboard-theme [class*="lg:hidden"] .fixed:not(.light-sidebar) * {
   color: var(--sidebar-foreground);
 }
 
-.dashboard-theme aside a,
-.dashboard-theme [class*="lg:hidden"] .fixed a {
+.dashboard-theme aside:not(.light-sidebar) a,
+.dashboard-theme [class*="lg:hidden"] .fixed:not(.light-sidebar) a {
   color: rgba(255, 247, 230, 0.75) !important;
   background-color: transparent !important;
 }
 
-.dashboard-theme aside a:hover,
-.dashboard-theme [class*="lg:hidden"] .fixed a:hover {
+.dashboard-theme aside:not(.light-sidebar) a:hover,
+.dashboard-theme [class*="lg:hidden"] .fixed:not(.light-sidebar) a:hover {
   color: #FFF7E6 !important;
 }
 
-.dashboard-theme aside a[class*="text-gold"],
-.dashboard-theme aside a[class*="text-gold"] *,
-.dashboard-theme aside a[class*="font-bold"],
-.dashboard-theme [class*="lg:hidden"] .fixed a[class*="text-gold"],
-.dashboard-theme [class*="lg:hidden"] .fixed a[class*="text-gold"] *,
-.dashboard-theme [class*="lg:hidden"] .fixed a[class*="font-bold"],
-.dashboard-theme aside span[class*="text-[#F5C06A]"],
-.dashboard-theme [class*="lg:hidden"] .fixed span[class*="text-[#F5C06A]"] {
+.dashboard-theme aside:not(.light-sidebar) a[class*="text-gold"],
+.dashboard-theme aside:not(.light-sidebar) a[class*="text-gold"] *,
+.dashboard-theme aside:not(.light-sidebar) a[class*="font-bold"],
+.dashboard-theme [class*="lg:hidden"] .fixed:not(.light-sidebar) a[class*="text-gold"],
+.dashboard-theme [class*="lg:hidden"] .fixed:not(.light-sidebar) a[class*="text-gold"] *,
+.dashboard-theme [class*="lg:hidden"] .fixed:not(.light-sidebar) a[class*="font-bold"],
+.dashboard-theme aside:not(.light-sidebar) span[class*="text-[#F5C06A]"],
+.dashboard-theme [class*="lg:hidden"] .fixed:not(.light-sidebar) span[class*="text-[#F5C06A]"] {
   color: #F5C06A !important;
 }
 
-.dashboard-theme aside p,
-.dashboard-theme [class*="lg:hidden"] .fixed p {
+.dashboard-theme aside:not(.light-sidebar) p,
+.dashboard-theme [class*="lg:hidden"] .fixed:not(.light-sidebar) p {
   color: rgba(255, 247, 230, 0.4) !important;
 }
 

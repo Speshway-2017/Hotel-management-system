@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../core/constants/app_colors.dart';
 import '../../services/storage_service.dart';
 import '../guest_mode_screen.dart';
 import '../auth/login_screen.dart';
@@ -14,43 +15,35 @@ class OnboardingScreen extends StatefulWidget {
 }
 
 class _OnboardingScreenState extends State<OnboardingScreen> {
-  // Brand Palette Constants
-  static const Color cDeepNavy = Color(0xFF0D1B2A);
-  static const Color cPurple = Color(0xFF5B21B6);
-  static const Color cBlushPink = Color(0xFFFF6B8B);
-  static const Color cWarmGold = Color(0xFFF5C06A);
-  static const Color cCream = Color(0xFFFFF7E6);
-  static const Color cWhite = Color(0xFFFFFFFF);
-
   final PageController _pageController = PageController();
   int _currentPage = 0;
   Timer? _autoTimer;
 
   final List<_OnboardingSlideData> _slides = const [
     _OnboardingSlideData(
-      badge: 'FLEXIBLE LUXURY',
-      badgeIcon: Icons.king_bed_rounded,
-      title: 'Discover Luxury Rooms\nBy The Hour',
+      badge: 'Flexible Stays',
+      badgeIcon: Icons.king_bed_outlined,
+      title: 'Book Quality Rooms\nBy The Hour',
       description:
-          'Experience 5-star hotel comfort with bespoke hourly flexibility. Book premium stays tailored precisely to your schedule.',
+          'Enjoy comfortable hotel rooms with flexible hourly slots tailored to your travel and work schedule.',
       imageUrl:
           'https://images.unsplash.com/photo-1590490360182-c33d57733427?w=1000&auto=format&fit=crop&q=80',
     ),
     _OnboardingSlideData(
-      badge: 'EASY ALLOCATION',
-      badgeIcon: Icons.bolt_rounded,
-      title: 'Instant Booking &\nFast Confirmation',
+      badge: 'Instant Booking',
+      badgeIcon: Icons.bolt_outlined,
+      title: 'Fast Check-In &\nClear Pricing',
       description:
-          'Select your preferred check-in slot, customize your duration, and unlock instant room confirmation with transparent pricing.',
+          'Choose your check-in window, pick your stay duration, and receive instant confirmation with no hidden fees.',
       imageUrl:
           'https://images.unsplash.com/photo-1566665797739-1674de7a421a?w=1000&auto=format&fit=crop&q=80',
     ),
     _OnboardingSlideData(
-      badge: 'SMART SERVICES',
-      badgeIcon: Icons.room_service_rounded,
+      badge: 'Smart Services',
+      badgeIcon: Icons.room_service_outlined,
       title: 'Seamless Stay &\nDigital Invoices',
       description:
-          'Track live room folios, order guest room services, download instant GST invoices, and enjoy 24/7 dedicated concierge care.',
+          'Manage room services, view live folios, download GST invoices, and reach concierge support anytime.',
       imageUrl:
           'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?w=1000&auto=format&fit=crop&q=80',
     ),
@@ -64,12 +57,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   void _startAutoCarousel() {
     _autoTimer?.cancel();
-    _autoTimer = Timer.periodic(const Duration(seconds: 2), (timer) {
+    _autoTimer = Timer.periodic(const Duration(seconds: 4), (timer) {
       if (!_pageController.hasClients) return;
       final int nextPage = (_currentPage + 1) % _slides.length;
       _pageController.animateToPage(
         nextPage,
-        duration: const Duration(milliseconds: 600),
+        duration: const Duration(milliseconds: 500),
         curve: Curves.easeInOutCubic,
       );
     });
@@ -88,14 +81,15 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 
   Future<void> _skipToGuestMode() async {
-    HapticFeedback.mediumImpact();
+    HapticFeedback.lightImpact();
     _autoTimer?.cancel();
     await StorageService.saveOnboardingCompleted(true);
     if (!mounted) return;
 
     Navigator.of(context).pushReplacement(
       PageRouteBuilder(
-        pageBuilder: (context, animation, secondaryAnimation) => const GuestModeScreen(),
+        pageBuilder: (context, animation, secondaryAnimation) =>
+            const GuestModeScreen(),
         transitionsBuilder: (context, animation, secondaryAnimation, child) {
           return FadeTransition(
             opacity: CurvedAnimation(
@@ -105,20 +99,21 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             child: child,
           );
         },
-        transitionDuration: const Duration(milliseconds: 500),
+        transitionDuration: const Duration(milliseconds: 400),
       ),
     );
   }
 
   Future<void> _getStartedToLogin() async {
-    HapticFeedback.mediumImpact();
+    HapticFeedback.lightImpact();
     _autoTimer?.cancel();
     await StorageService.saveOnboardingCompleted(true);
     if (!mounted) return;
 
     Navigator.of(context).pushReplacement(
       PageRouteBuilder(
-        pageBuilder: (context, animation, secondaryAnimation) => const LoginScreen(),
+        pageBuilder: (context, animation, secondaryAnimation) =>
+            const LoginScreen(),
         transitionsBuilder: (context, animation, secondaryAnimation, child) {
           return FadeTransition(
             opacity: CurvedAnimation(
@@ -128,99 +123,88 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             child: child,
           );
         },
-        transitionDuration: const Duration(milliseconds: 500),
+        transitionDuration: const Duration(milliseconds: 400),
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final size = MediaQuery.of(context).size;
-
     return Scaffold(
-      backgroundColor: cDeepNavy,
+      backgroundColor: AppColors.background,
       body: SafeArea(
         child: Column(
           children: [
-            // 1. Top Bar: Logo & Skip Action
+            // Top Bar: Brand Mark & Skip
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  // Top-Left Hour Stay Logo Pill
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                    decoration: BoxDecoration(
-                      color: cPurple.withAlpha(45),
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: cWarmGold.withAlpha(90), width: 1),
-                    ),
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 22,
-                          height: 22,
-                          decoration: BoxDecoration(
-                            color: cWhite,
-                            borderRadius: BorderRadius.circular(6),
+                  Row(
+                    children: [
+                      Container(
+                        width: 30,
+                        height: 30,
+                        decoration: BoxDecoration(
+                          color: AppColors.surface,
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(color: AppColors.border),
+                        ),
+                        padding: const EdgeInsets.all(4),
+                        child: Image.asset(
+                          'assets/logo.png',
+                          fit: BoxFit.contain,
+                          errorBuilder: (_, _, _) => const Icon(
+                            Icons.hotel_rounded,
+                            size: 16,
+                            color: AppColors.primary,
                           ),
-                          padding: const EdgeInsets.all(2.5),
-                          child: Image.asset(
-                            'assets/logo.png',
-                            fit: BoxFit.contain,
-                            errorBuilder: (_, _, _) => const Icon(
-                              Icons.hotel_rounded,
-                              size: 14,
-                              color: cDeepNavy,
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      RichText(
+                        text: TextSpan(
+                          children: [
+                            TextSpan(
+                              text: 'Hour ',
+                              style: GoogleFonts.outfit(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.textPrimary,
+                              ),
                             ),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        RichText(
-                          text: TextSpan(
-                            children: [
-                              TextSpan(
-                                text: 'Hour',
-                                style: GoogleFonts.inter(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w800,
-                                  color: cCream,
-                                ),
+                            TextSpan(
+                              text: 'Stay',
+                              style: GoogleFonts.outfit(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.accent,
                               ),
-                              const TextSpan(text: ' '),
-                              TextSpan(
-                                text: 'Stay',
-                                style: GoogleFonts.inter(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w800,
-                                  color: cWarmGold,
-                                ),
-                              ),
-                            ],
-                          ),
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
-
-                  // Top-Right Skip Action Button
                   TextButton(
                     onPressed: _skipToGuestMode,
                     style: TextButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-                      backgroundColor: cWhite.withAlpha(15),
+                      foregroundColor: AppColors.textSecondary,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 6,
+                      ),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(20),
-                        side: BorderSide(color: cWhite.withAlpha(40)),
+                        borderRadius: BorderRadius.circular(8),
                       ),
                     ),
                     child: Text(
                       'Skip',
                       style: GoogleFonts.inter(
-                        fontSize: 13,
+                        fontSize: 14,
                         fontWeight: FontWeight.w600,
-                        color: cCream,
+                        color: AppColors.textSecondary,
                       ),
                     ),
                   ),
@@ -228,7 +212,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               ),
             ),
 
-            // 2. Auto-Carousel PageView (2s interval + manual swipe)
+            // Carousel Slides
             Expanded(
               child: PageView.builder(
                 controller: _pageController,
@@ -237,121 +221,78 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   setState(() => _currentPage = index);
                   _pauseAndRestartTimer();
                 },
-                itemBuilder: (context, index) {
-                  final slide = _slides[index];
-                  return _buildSlideContent(slide, size);
-                },
+                itemBuilder: (context, index) =>
+                    _buildSlideContent(_slides[index]),
               ),
             ),
 
-            // 3. Bottom Controls: Carousel Indicators & Get Started Button
-            Container(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+            // Bottom Indicators & Primary Action
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
               child: Column(
                 children: [
-                  // Carousel Indicators (Dots/Pills)
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: List.generate(
                       _slides.length,
-                      (index) => GestureDetector(
-                        onTap: () {
-                          _pageController.animateToPage(
-                            index,
-                            duration: const Duration(milliseconds: 400),
-                            curve: Curves.easeInOutCubic,
-                          );
-                        },
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 300),
-                          curve: Curves.easeOutCubic,
-                          margin: const EdgeInsets.symmetric(horizontal: 4),
-                          width: _currentPage == index ? 26 : 8,
-                          height: 7,
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(6),
-                            gradient: _currentPage == index
-                                ? const LinearGradient(
-                                    colors: [cWarmGold, cBlushPink],
-                                  )
-                                : null,
-                            color: _currentPage == index ? null : cWhite.withAlpha(40),
-                            boxShadow: _currentPage == index
-                                ? [
-                                    BoxShadow(
-                                      color: cWarmGold.withAlpha(110),
-                                      blurRadius: 8,
-                                      offset: const Offset(0, 2),
-                                    ),
-                                  ]
-                                : null,
+                      (index) {
+                        final isActive = _currentPage == index;
+                        return GestureDetector(
+                          onTap: () {
+                            _pageController.animateToPage(
+                              index,
+                              duration: const Duration(milliseconds: 350),
+                              curve: Curves.easeInOutCubic,
+                            );
+                          },
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 250),
+                            curve: Curves.easeOutCubic,
+                            margin: const EdgeInsets.symmetric(horizontal: 4),
+                            width: isActive ? 24 : 7,
+                            height: 7,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(6),
+                              color: isActive
+                                  ? AppColors.primary
+                                  : AppColors.borderDark,
+                            ),
                           ),
-                        ),
-                      ),
+                        );
+                      },
                     ),
                   ),
-                  const SizedBox(height: 20),
-
-                  // Get Started Action Button
+                  const SizedBox(height: 22),
                   SizedBox(
                     width: double.infinity,
-                    child: Container(
-                      decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          colors: [
-                            cPurple,
-                            Color(0xFF3B1D70),
-                            cDeepNavy,
-                          ],
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
+                    child: ElevatedButton(
+                      onPressed: _getStartedToLogin,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.primary,
+                        foregroundColor: Colors.white,
+                        elevation: 0,
+                        padding: const EdgeInsets.symmetric(vertical: 16),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
                         ),
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: cWarmGold, width: 1.4),
-                        boxShadow: [
-                          BoxShadow(
-                            color: cWarmGold.withAlpha(90),
-                            blurRadius: 16,
-                            offset: const Offset(0, 4),
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            'Get Started',
+                            style: GoogleFonts.inter(
+                              fontSize: 15.5,
+                              fontWeight: FontWeight.w600,
+                              letterSpacing: 0.1,
+                            ),
                           ),
-                          BoxShadow(
-                            color: cPurple.withAlpha(100),
-                            blurRadius: 14,
-                            offset: const Offset(0, 6),
+                          const SizedBox(width: 8),
+                          const Icon(
+                            Icons.arrow_forward_rounded,
+                            size: 18,
                           ),
                         ],
-                      ),
-                      child: ElevatedButton(
-                        onPressed: _getStartedToLogin,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.transparent,
-                          shadowColor: Colors.transparent,
-                          foregroundColor: cCream,
-                          padding: const EdgeInsets.symmetric(vertical: 16),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(16),
-                          ),
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Text(
-                              'Get Started',
-                              style: GoogleFonts.inter(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w800,
-                                color: cCream,
-                                letterSpacing: 0.4,
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            const Icon(
-                              Icons.arrow_forward_rounded,
-                              size: 19,
-                              color: cWarmGold,
-                            ),
-                          ],
-                        ),
                       ),
                     ),
                   ),
@@ -364,48 +305,44 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     );
   }
 
-  Widget _buildSlideContent(_OnboardingSlideData slide, Size size) {
+  Widget _buildSlideContent(_OnboardingSlideData slide) {
     return SingleChildScrollView(
       physics: const BouncingScrollPhysics(),
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
       child: Column(
         children: [
-          // 1. Large Hotel/Lifestyle Image Card
           Container(
             height: 260,
             width: double.infinity,
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(24),
-              border: Border.all(
-                color: cWarmGold.withAlpha(90),
-                width: 1.5,
-              ),
+              color: AppColors.surface,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: AppColors.border, width: 1),
               boxShadow: [
                 BoxShadow(
-                  color: cPurple.withAlpha(90),
-                  blurRadius: 24,
-                  offset: const Offset(0, 10),
+                  color: AppColors.primary.withAlpha(14),
+                  blurRadius: 20,
+                  offset: const Offset(0, 8),
                 ),
               ],
             ),
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(22.5),
+              borderRadius: BorderRadius.circular(19),
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  // Hotel/Lifestyle Image with error and placeholder builder
                   Image.network(
                     slide.imageUrl,
                     fit: BoxFit.cover,
                     loadingBuilder: (context, child, loadingProgress) {
                       if (loadingProgress == null) return child;
                       return Container(
-                        color: const Color(0xFF132035),
-                        child: Center(
+                        color: AppColors.surfaceSoft,
+                        child: const Center(
                           child: CircularProgressIndicator(
-                            strokeWidth: 2.2,
+                            strokeWidth: 2,
                             valueColor: AlwaysStoppedAnimation<Color>(
-                              cWarmGold.withAlpha(200),
+                              AppColors.primary,
                             ),
                           ),
                         ),
@@ -413,47 +350,32 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     },
                     errorBuilder: (context, error, stackTrace) {
                       return Container(
-                        color: const Color(0xFF132035),
+                        color: AppColors.surfaceSoft,
                         child: Center(
                           child: Icon(
                             slide.badgeIcon,
-                            size: 64,
-                            color: cWarmGold.withAlpha(180),
+                            size: 56,
+                            color: AppColors.textMuted,
                           ),
                         ),
                       );
                     },
                   ),
-
-                  // Dark gradient overlay
-                  Container(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [
-                          Colors.transparent,
-                          cDeepNavy.withAlpha(160),
-                          cDeepNavy.withAlpha(220),
-                        ],
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        stops: const [0.5, 0.8, 1.0],
-                      ),
-                    ),
-                  ),
-
-                  // Floating Category Badge on Image
                   Positioned(
                     top: 14,
                     left: 14,
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 6,
+                      ),
                       decoration: BoxDecoration(
-                        color: cDeepNavy.withAlpha(220),
+                        color: AppColors.surface.withAlpha(240),
                         borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: cWarmGold, width: 1.0),
+                        border: Border.all(color: AppColors.border),
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.black.withAlpha(100),
+                            color: Colors.black.withAlpha(16),
                             blurRadius: 8,
                             offset: const Offset(0, 2),
                           ),
@@ -462,15 +384,18 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(slide.badgeIcon, size: 13, color: cWarmGold),
+                          Icon(
+                            slide.badgeIcon,
+                            size: 14,
+                            color: AppColors.accent,
+                          ),
                           const SizedBox(width: 6),
                           Text(
                             slide.badge,
                             style: GoogleFonts.inter(
-                              fontSize: 10.5,
-                              fontWeight: FontWeight.w800,
-                              color: cWarmGold,
-                              letterSpacing: 1.0,
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.textPrimary,
                             ),
                           ),
                         ],
@@ -481,33 +406,29 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               ),
             ),
           ),
-          const SizedBox(height: 24),
-
-          // 2. Bold Heading
+          const SizedBox(height: 28),
           Text(
             slide.title,
             textAlign: TextAlign.center,
-            style: GoogleFonts.playfairDisplay(
-              fontSize: 25,
-              fontWeight: FontWeight.w900,
-              color: cCream,
+            style: GoogleFonts.outfit(
+              fontSize: 24,
+              fontWeight: FontWeight.w700,
+              color: AppColors.textPrimary,
               height: 1.25,
               letterSpacing: -0.3,
             ),
           ),
           const SizedBox(height: 12),
-
-          // 3. Short Description
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 6),
             child: Text(
               slide.description,
               textAlign: TextAlign.center,
               style: GoogleFonts.inter(
-                fontSize: 13.5,
+                fontSize: 14,
                 fontWeight: FontWeight.w400,
-                color: const Color(0xFF94A3B8),
-                height: 1.5,
+                color: AppColors.textSecondary,
+                height: 1.55,
               ),
             ),
           ),

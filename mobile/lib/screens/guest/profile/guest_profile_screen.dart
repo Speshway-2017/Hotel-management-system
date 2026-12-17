@@ -26,9 +26,12 @@ class _GuestProfileScreenState extends State<GuestProfileScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      context.read<AuthProvider>().refreshProfile();
-      context.read<GuestBookingProvider>().fetchDashboardData(silent: true);
-      context.read<GuestFolioProvider>().fetchMyFolios();
+      final authProvider = context.read<AuthProvider>();
+      if (authProvider.user != null) {
+        authProvider.refreshProfile();
+        context.read<GuestBookingProvider>().fetchDashboardData(silent: true);
+        context.read<GuestFolioProvider>().fetchMyFolios();
+      }
     });
   }
 
@@ -74,11 +77,13 @@ class _GuestProfileScreenState extends State<GuestProfileScreen> {
         color: purple,
         backgroundColor: white,
         onRefresh: () async {
-          await Future.wait([
-            authProvider.refreshProfile(),
-            bookingProvider.fetchDashboardData(),
-            folioProvider.fetchMyFolios(),
-          ]);
+          if (authProvider.user != null) {
+            await Future.wait([
+              authProvider.refreshProfile(),
+              bookingProvider.fetchDashboardData(),
+              folioProvider.fetchMyFolios(),
+            ]);
+          }
         },
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
@@ -100,12 +105,13 @@ class _GuestProfileScreenState extends State<GuestProfileScreen> {
             _buildSettingsActionCard(context),
             const SizedBox(height: 20),
 
-            // 5. Sign Out Action Button
+            // 5. Sign Out / Logout Action Button (always visible for Guest Account & Guest Mode)
             _buildSignOutButton(context, authProvider),
-            const SizedBox(height: 10),
-
-            // 6. Delete Account Action Button
-            _buildDeleteAccountButton(context, authProvider),
+            if (user != null) ...[
+              const SizedBox(height: 10),
+              // 6. Delete Account Action Button
+              _buildDeleteAccountButton(context, authProvider),
+            ],
             const SizedBox(height: 16),
 
             // 7. App Footer

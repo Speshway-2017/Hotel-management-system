@@ -110,7 +110,15 @@ export function DashShell({ role, children }) {
   const meta = roleMeta[role];
   const [open, setOpen] = useState(false);
   const [isCollapsed, setIsCollapsed] = useState(false);
-  const [expandedGroups, setExpandedGroups] = useState({});
+  const [expandedGroups, setExpandedGroups] = useState(() => {
+    if (role && subModules[role]) {
+      return Object.keys(subModules[role]).reduce((acc, key) => {
+        acc[key] = true;
+        return acc;
+      }, {});
+    }
+    return {};
+  });
   const [currentUser, setCurrentUser] = useState(authService.getCurrentUser());
   const user = currentUser;
   const initials = currentUser?.name 
@@ -441,18 +449,30 @@ export function DashShell({ role, children }) {
 
   const renderSidebarContent = (mobile = false) => {
     const collapsed = !mobile && isCollapsed;
+    const isLightSidebar = ["super-admin", "admin", "manager", "reception", "guest"].includes(role);
     return (
-      <div className="flex h-full flex-col bg-[#0d1b2a] text-sidebar-foreground">
+      <div className={cn(
+        "flex h-full flex-col",
+        isLightSidebar
+          ? "bg-white text-slate-800 border-r border-slate-200"
+          : "bg-[#0d1b2a] text-sidebar-foreground"
+      )}>
         {/* Header */}
         <div className={cn(
-          "flex h-16 shrink-0 items-center border-b border-sidebar-border px-4",
+          "flex h-16 shrink-0 items-center border-b px-4",
+          isLightSidebar ? "border-slate-200" : "border-sidebar-border",
           collapsed ? "justify-center px-2" : "justify-between"
         )}>
-          <Logo to="/" tone="light" compact={collapsed} />
+          <Logo to="/" tone={isLightSidebar ? "dark" : "light"} compact={collapsed} />
           {!mobile && (
             <button
               onClick={() => setIsCollapsed(!isCollapsed)}
-              className="hidden lg:grid size-8 place-items-center rounded-lg text-sidebar-foreground/75 hover:bg-sidebar-accent/50 cursor-pointer"
+              className={cn(
+                "hidden lg:grid size-8 place-items-center rounded-lg cursor-pointer",
+                isLightSidebar
+                  ? "text-slate-500 hover:bg-slate-100 hover:text-slate-800"
+                  : "text-sidebar-foreground/75 hover:bg-sidebar-accent/50"
+              )}
               title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
             >
               {collapsed ? <ChevronRight className="size-4" /> : <ChevronLeft className="size-4" />}
@@ -461,7 +481,10 @@ export function DashShell({ role, children }) {
           {mobile && (
             <button
               onClick={() => setOpen(false)}
-              className="grid size-10 place-items-center rounded-md text-sidebar-foreground/70 lg:hidden"
+              className={cn(
+                "grid size-10 place-items-center rounded-md lg:hidden",
+                isLightSidebar ? "text-slate-600" : "text-sidebar-foreground/70"
+              )}
               aria-label="Close navigation"
             >
               <X className="size-5" />
@@ -474,7 +497,10 @@ export function DashShell({ role, children }) {
           {groups.map((g) => (
             <div key={g.group} className="space-y-1">
               {!collapsed && g.group && (
-                <p className="px-3 pb-1 text-[9px] font-bold uppercase tracking-[0.2em] text-sidebar-foreground/40">
+                <p className={cn(
+                  "px-3 pb-1 text-[11px] font-bold uppercase tracking-[0.14em]",
+                  isLightSidebar ? "text-slate-500" : "text-sidebar-foreground/40"
+                )}>
                   {g.group}
                 </p>
               )}
@@ -501,14 +527,18 @@ export function DashShell({ role, children }) {
                         onMouseEnter={(e) => showTooltip(e, item.label)}
                         onMouseLeave={hideTooltip}
                         className={cn(
-                          "flex min-h-10 items-center gap-3 rounded-lg px-3 text-xs font-semibold transition-all duration-200 cursor-pointer",
+                          "flex min-h-10 items-center gap-3 rounded-lg px-3 text-sm font-semibold transition-all duration-200 cursor-pointer",
                           collapsed && "justify-center px-0",
-                          active
-                            ? "text-gold"
-                            : "text-sidebar-foreground/75 hover:text-sidebar-foreground"
+                          isLightSidebar
+                            ? (active
+                                ? "bg-blue-50 text-blue-700"
+                                : "text-slate-700 hover:bg-slate-100 hover:text-slate-900")
+                            : (active
+                                ? "text-gold"
+                                : "text-sidebar-foreground/75 hover:text-sidebar-foreground")
                         )}
                       >
-                        <item.icon className={cn("shrink-0 transition-all duration-200", collapsed ? "size-6" : "size-4.5")} />
+                        <item.icon className={cn("shrink-0 transition-all duration-200", collapsed ? "size-6" : "size-5")} />
                         {!collapsed && (
                           <>
                             <span className="truncate">{item.label}</span>
@@ -530,7 +560,10 @@ export function DashShell({ role, children }) {
                             isExpanded ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0 overflow-hidden"
                           )}
                         >
-                           <ul className="min-h-0 space-y-0.5 mt-1 border-l border-sidebar-border/30 ml-5 pl-2">
+                           <ul className={cn(
+                             "min-h-0 space-y-0.5 mt-1 border-l ml-5 pl-2",
+                             isLightSidebar ? "border-slate-200" : "border-sidebar-border/30"
+                           )}>
                             {subModules[role]?.[item.label]?.map((child) => {
                               const childActive = pathname === child.to;
                               return (
@@ -538,10 +571,14 @@ export function DashShell({ role, children }) {
                                   <Link
                                     to={child.to}
                                     className={cn(
-                                      "flex min-h-8 items-center gap-2 rounded-md px-3 text-[11px] font-medium transition-all duration-200 cursor-pointer",
-                                      childActive
-                                        ? "text-gold font-bold"
-                                        : "text-sidebar-foreground/60 hover:text-sidebar-foreground"
+                                      "flex min-h-9 items-center gap-2 rounded-md px-3 text-[13px] font-medium transition-all duration-200 cursor-pointer",
+                                      isLightSidebar
+                                        ? (childActive
+                                            ? "bg-blue-50 text-blue-700 font-semibold"
+                                            : "text-slate-600 hover:bg-slate-100 hover:text-slate-900")
+                                        : (childActive
+                                            ? "text-gold font-bold"
+                                            : "text-sidebar-foreground/60 hover:text-sidebar-foreground")
                                     )}
                                   >
                                     <span>{child.label}</span>
@@ -561,7 +598,10 @@ export function DashShell({ role, children }) {
         </nav>
 
         {/* Footer sign out */}
-        <div className="shrink-0 border-t border-sidebar-border p-3">
+        <div className={cn(
+          "shrink-0 border-t p-3",
+          isLightSidebar ? "border-slate-200" : "border-sidebar-border"
+        )}>
           <button
             onClick={() => {
               authService.logout();
@@ -570,7 +610,10 @@ export function DashShell({ role, children }) {
             onMouseEnter={(e) => showTooltip(e, "Sign Out")}
             onMouseLeave={hideTooltip}
             className={cn(
-              "flex items-center gap-3 rounded-md px-3 py-2 text-xs font-medium text-sidebar-foreground/75 hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground cursor-pointer transition-all duration-200",
+              "flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium cursor-pointer transition-all duration-200",
+              isLightSidebar
+                ? "text-slate-700 hover:bg-red-50 hover:text-red-600"
+                : "text-sidebar-foreground/75 hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground",
               collapsed ? "justify-center px-0 w-full" : "w-full"
             )}
           >
@@ -587,6 +630,7 @@ export function DashShell({ role, children }) {
       {/* Sidebar Desktop wrapper */}
       <aside className={cn(
         "hidden shrink-0 lg:block transition-all duration-300",
+        ["super-admin", "admin", "manager", "reception", "guest"].includes(role) && "light-sidebar",
         isCollapsed ? "w-16" : "w-64"
       )}>
         <div className={cn(
@@ -604,7 +648,10 @@ export function DashShell({ role, children }) {
             className="absolute inset-0 bg-navy-deep/60 animate-fade-in"
             onClick={() => setOpen(false)}
           />
-          <div className="absolute inset-y-0 left-0 w-72 shadow-lift animate-fade-in">
+          <div className={cn(
+            "absolute inset-y-0 left-0 w-72 shadow-lift animate-fade-in",
+            ["super-admin", "admin", "manager", "reception", "guest"].includes(role) && "light-sidebar"
+          )}>
             {renderSidebarContent(true)}
           </div>
         </div>

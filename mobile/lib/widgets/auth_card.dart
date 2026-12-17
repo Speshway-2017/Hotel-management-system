@@ -26,6 +26,7 @@ class AuthCard extends StatefulWidget {
   final VoidCallback? onNavigateToRegister;
   final VoidCallback? onNavigateToLogin;
   final VoidCallback? onNavigateToForgot;
+  final VoidCallback? onContinueAsGuest;
 
   const AuthCard({
     super.key,
@@ -41,6 +42,7 @@ class AuthCard extends StatefulWidget {
     this.onNavigateToRegister,
     this.onNavigateToLogin,
     this.onNavigateToForgot,
+    this.onContinueAsGuest,
   });
 
   @override
@@ -127,7 +129,7 @@ class _AuthCardState extends State<AuthCard> {
   String get _defaultTitle {
     switch (widget.mode) {
       case AuthMode.login:
-        return 'Sign In';
+        return 'Welcome back';
       case AuthMode.register:
         return 'Create Account';
       case AuthMode.forgot:
@@ -260,6 +262,7 @@ class _AuthCardState extends State<AuthCard> {
   Widget _buildWebStyledInputField({
     required TextEditingController controller,
     required String placeholder,
+    IconData? prefixIcon,
     TextInputType keyboardType = TextInputType.text,
     bool obscureText = false,
     bool hasToggle = false,
@@ -284,28 +287,31 @@ class _AuthCardState extends State<AuthCard> {
             children: [
               AnimatedContainer(
                 duration: const Duration(milliseconds: 180),
-                height: 48,
+                height: 52,
                 decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(999),
-                  boxShadow: const [
-                    BoxShadow(
-                      color: Color(0xFFE7E9EE),
-                      blurRadius: 10,
-                      offset: Offset(0, 8),
-                      spreadRadius: -3,
-                    ),
-                  ],
+                  color: isFocused ? Colors.white : const Color(0xFFF8FAFC),
+                  borderRadius: BorderRadius.circular(14),
                   border: Border.all(
                     color: hasError
                         ? const Color(0xFFDC2626)
-                        : (isFocused ? const Color(0xFF0D1B2A) : Colors.transparent),
-                    width: 2.0,
+                        : (isFocused ? const Color(0xFF2563EB) : const Color(0xFFE2E8F0)),
+                    width: isFocused || hasError ? 1.6 : 1.0,
                   ),
                 ),
                 child: Stack(
                   alignment: Alignment.center,
                   children: [
+                    if (prefixIcon != null)
+                      Positioned(
+                        left: 14,
+                        child: Icon(
+                          prefixIcon,
+                          size: 18,
+                          color: isFocused
+                              ? const Color(0xFF2563EB)
+                              : const Color(0xFF94A3B8),
+                        ),
+                      ),
                     TextField(
                       controller: controller,
                       keyboardType: keyboardType,
@@ -317,14 +323,14 @@ class _AuthCardState extends State<AuthCard> {
                       onChanged: onChanged,
                       style: customTextStyle ??
                           GoogleFonts.inter(
-                            fontSize: 12,
+                            fontSize: 14,
                             color: const Color(0xFF0D1B2A),
                             fontWeight: FontWeight.w500,
                           ),
                       decoration: InputDecoration(
                         hintText: placeholder,
                         hintStyle: GoogleFonts.inter(
-                          fontSize: 12,
+                          fontSize: 13.5,
                           color: const Color(0xFF98A2B3),
                           fontWeight: FontWeight.w400,
                         ),
@@ -338,10 +344,10 @@ class _AuthCardState extends State<AuthCard> {
                         errorBorder: InputBorder.none,
                         focusedErrorBorder: InputBorder.none,
                         contentPadding: EdgeInsets.only(
-                          left: 20,
-                          right: hasToggle ? 46 : 20,
-                          top: 14,
-                          bottom: 14,
+                          left: prefixIcon != null ? 42 : 16,
+                          right: hasToggle ? 44 : 16,
+                          top: 13,
+                          bottom: 13,
                         ),
                         counterText: '',
                       ),
@@ -415,9 +421,8 @@ class _AuthCardState extends State<AuthCard> {
                 'Create an account',
                 style: GoogleFonts.inter(
                   fontSize: 12.5,
-                  fontWeight: FontWeight.bold,
-                  color: const Color(0xFF5B21B6),
-                  decoration: TextDecoration.underline,
+                  fontWeight: FontWeight.w600,
+                  color: const Color(0xFF2563EB),
                 ),
               ),
             ),
@@ -442,9 +447,8 @@ class _AuthCardState extends State<AuthCard> {
                 'Sign in',
                 style: GoogleFonts.inter(
                   fontSize: 12.5,
-                  fontWeight: FontWeight.bold,
-                  color: const Color(0xFF5B21B6),
-                  decoration: TextDecoration.underline,
+                  fontWeight: FontWeight.w600,
+                  color: const Color(0xFF2563EB),
                 ),
               ),
             ),
@@ -536,75 +540,109 @@ class _AuthCardState extends State<AuthCard> {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 480),
-        child: Container(
-          margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-          decoration: BoxDecoration(
-            color: const Color(0xFFFFF7E6),
-            borderRadius: BorderRadius.circular(40),
-            border: Border.all(
-              color: const Color(0xF2FFFFFF),
-              width: 5,
-            ),
-            boxShadow: const [
-              BoxShadow(
-                color: Color(0x590D1B2A),
-                blurRadius: 50,
-                offset: Offset(0, 20),
-              ),
-            ],
-          ),
-          padding: const EdgeInsets.fromLTRB(30, 35, 30, 25),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // Centered Logo (Icon Only, 44x44 matching web <Logo compact={true} removeBg={true} />)
-              Center(
-                child: Padding(
-                  padding: const EdgeInsets.only(top: 2, bottom: 6),
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 460),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // Centered Brand Lockup
+          Center(
+            child: Column(
+              children: [
+                Container(
+                  width: 58,
+                  height: 58,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: const Color(0xFFDBEAFE), width: 1.2),
+                    boxShadow: const [
+                      BoxShadow(
+                        color: Color(0x142563EB),
+                        blurRadius: 14,
+                        offset: Offset(0, 5),
+                      ),
+                    ],
+                  ),
+                  padding: const EdgeInsets.all(11),
                   child: Image.asset(
                     'assets/logo.png',
-                    width: 44,
-                    height: 44,
                     fit: BoxFit.contain,
                     errorBuilder: (context, error, stackTrace) => const Icon(
                       Icons.hotel_rounded,
-                      size: 38,
+                      size: 28,
                       color: Color(0xFF0D1B2A),
                     ),
                   ),
                 ),
-              ),
-
-              const SizedBox(height: 10),
-
-              // Title
-              Text(
-                widget.title ?? _defaultTitle,
-                textAlign: TextAlign.center,
-                style: GoogleFonts.playfairDisplay(
-                  fontSize: 26,
-                  fontWeight: FontWeight.w900,
-                  color: const Color(0xFF0D1B2A),
-                  height: 1.15,
+                const SizedBox(height: 12),
+                RichText(
+                  textAlign: TextAlign.center,
+                  text: TextSpan(
+                    children: [
+                      TextSpan(
+                        text: 'Hour ',
+                        style: GoogleFonts.outfit(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w800,
+                          color: const Color(0xFF0D1B2A),
+                          letterSpacing: -0.3,
+                        ),
+                      ),
+                      TextSpan(
+                        text: 'Stay',
+                        style: GoogleFonts.outfit(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w800,
+                          color: const Color(0xFF2563EB),
+                          letterSpacing: -0.3,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-
-              const SizedBox(height: 6),
-
-              // Subtitle
-              Text(
-                widget.subtitle ?? _defaultSubtitle,
-                textAlign: TextAlign.center,
-                style: GoogleFonts.inter(
-                  fontSize: 12,
-                  color: const Color(0xFF667085),
-                  height: 1.4,
+                const SizedBox(height: 2),
+                Text(
+                  'Flexible Hourly Stays',
+                  textAlign: TextAlign.center,
+                  style: GoogleFonts.inter(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w500,
+                    color: const Color(0xFF64748B),
+                  ),
                 ),
-              ),
+              ],
+            ),
+          ),
+
+          const SizedBox(height: 26),
+
+          // Title
+          Text(
+            widget.title ?? _defaultTitle,
+            textAlign: TextAlign.center,
+            style: GoogleFonts.outfit(
+              fontSize: 28,
+              fontWeight: FontWeight.w700,
+              color: const Color(0xFF0D1B2A),
+              height: 1.15,
+              letterSpacing: -0.5,
+            ),
+          ),
+
+          const SizedBox(height: 8),
+
+          // Subtitle
+          Text(
+            widget.subtitle ?? _defaultSubtitle,
+            textAlign: TextAlign.center,
+            style: GoogleFonts.inter(
+              fontSize: 14,
+              color: const Color(0xFF64748B),
+              height: 1.45,
+            ),
+          ),
 
               // Success Notice
               if (_successMessage != null) ...[
@@ -677,6 +715,7 @@ class _AuthCardState extends State<AuthCard> {
                       _buildWebStyledInputField(
                         controller: _nameController,
                         placeholder: 'Full Name',
+                        prefixIcon: Icons.person_outline_rounded,
                         keyboardType: TextInputType.name,
                         errorText: _nameError,
                         onChanged: (val) {
@@ -699,7 +738,8 @@ class _AuthCardState extends State<AuthCard> {
                         widget.mode == AuthMode.forgot) ...[
                       _buildWebStyledInputField(
                         controller: _emailController,
-                        placeholder: 'E-mail',
+                        placeholder: 'Email address',
+                        prefixIcon: Icons.email_outlined,
                         keyboardType: TextInputType.emailAddress,
                         errorText: _emailError,
                         onChanged: (val) {
@@ -723,6 +763,7 @@ class _AuthCardState extends State<AuthCard> {
                       _buildWebStyledInputField(
                         controller: _mobileController,
                         placeholder: 'Mobile Number',
+                        prefixIcon: Icons.phone_outlined,
                         keyboardType: TextInputType.phone,
                         errorText: _mobileError,
                         onChanged: (val) {
@@ -783,29 +824,27 @@ class _AuthCardState extends State<AuthCard> {
                       _buildWebStyledInputField(
                         controller: _passwordController,
                         placeholder: 'Password',
+                        prefixIcon: Icons.lock_outline_rounded,
                         obscureText: !_showPassword,
                         hasToggle: true,
                         isToggled: _showPassword,
                         onTogglePressed: () => setState(() => _showPassword = !_showPassword),
                       ),
                       if (widget.mode == AuthMode.login) ...[
-                        const SizedBox(height: 8),
-                        Padding(
-                          padding: const EdgeInsets.only(left: 8),
-                          child: Align(
-                            alignment: Alignment.centerLeft,
-                            child: GestureDetector(
-                              onTap: widget.onNavigateToForgot ??
-                                  () {
-                                    Navigator.of(context).pushNamed('/forgot-password');
-                                  },
-                              child: Text(
-                                'Forgot Password ?',
-                                style: GoogleFonts.inter(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w600,
-                                  color: const Color(0xFF0099FF),
-                                ),
+                        const SizedBox(height: 10),
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: GestureDetector(
+                            onTap: widget.onNavigateToForgot ??
+                                () {
+                                  Navigator.of(context).pushNamed('/forgot-password');
+                                },
+                            child: Text(
+                              'Forgot password?',
+                              style: GoogleFonts.inter(
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w600,
+                                color: const Color(0xFF2563EB),
                               ),
                             ),
                           ),
@@ -894,39 +933,112 @@ class _AuthCardState extends State<AuthCard> {
 
                     // Submit Button
                     SizedBox(
-                      height: 48,
-                      child: ElevatedButton(
-                        onPressed: _isLoading ? null : _handleSubmit,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF0D1B2A),
-                          disabledBackgroundColor: const Color(0xB20D1B2A),
-                          foregroundColor: const Color(0xFFFFF7E6),
-                          elevation: 6,
-                          shadowColor: const Color(0x400D1B2A),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(999),
+                      height: 52,
+                      child: Container(
+                        decoration: BoxDecoration(
+                          gradient: const LinearGradient(
+                            colors: [Color(0xFF0D1B2A), Color(0xFF1E3A8A)],
+                            begin: Alignment.centerLeft,
+                            end: Alignment.centerRight,
                           ),
+                          borderRadius: BorderRadius.circular(14),
+                          boxShadow: const [
+                            BoxShadow(
+                              color: Color(0x241E3A8A),
+                              blurRadius: 14,
+                              offset: Offset(0, 6),
+                            ),
+                          ],
                         ),
-                        child: _isLoading
-                            ? const SizedBox(
-                                width: 18,
-                                height: 18,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  color: Color(0xFFFFF7E6),
+                        child: ElevatedButton(
+                          onPressed: _isLoading ? null : _handleSubmit,
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.transparent,
+                            disabledBackgroundColor: Colors.transparent,
+                            shadowColor: Colors.transparent,
+                            foregroundColor: Colors.white,
+                            elevation: 0,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                          ),
+                          child: _isLoading
+                              ? const SizedBox(
+                                  width: 18,
+                                  height: 18,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: Colors.white,
+                                  ),
+                                )
+                              : Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Text(
+                                      _buttonText,
+                                      style: GoogleFonts.inter(
+                                        fontSize: 15.5,
+                                        fontWeight: FontWeight.w600,
+                                        color: Colors.white,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    const Icon(Icons.arrow_forward_rounded, size: 18),
+                                  ],
                                 ),
-                              )
-                            : Text(
-                                _buttonText,
-                                style: GoogleFonts.inter(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w700,
-                                  letterSpacing: 0.8,
-                                  color: const Color(0xFFFFF7E6),
-                                ),
-                              ),
+                        ),
                       ),
                     ),
+
+                    // Guest Mode CTA (Login Mode)
+                    if (widget.mode == AuthMode.login && widget.onContinueAsGuest != null) ...[
+                      const SizedBox(height: 18),
+                      Row(
+                        children: [
+                          const Expanded(child: Divider(color: Color(0xFFE2E8F0), height: 1)),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 12),
+                            child: Text(
+                              'OR',
+                              style: GoogleFonts.inter(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600,
+                                color: const Color(0xFF94A3B8),
+                                letterSpacing: 0.6,
+                              ),
+                            ),
+                          ),
+                          const Expanded(child: Divider(color: Color(0xFFE2E8F0), height: 1)),
+                        ],
+                      ),
+                      const SizedBox(height: 18),
+                      SizedBox(
+                        height: 50,
+                        child: OutlinedButton.icon(
+                          onPressed: _isLoading ? null : widget.onContinueAsGuest,
+                          icon: const Icon(
+                            Icons.explore_outlined,
+                            size: 19,
+                            color: Color(0xFF2563EB),
+                          ),
+                          label: Text(
+                            'Continue in Guest Mode',
+                            style: GoogleFonts.inter(
+                              fontSize: 14.5,
+                              fontWeight: FontWeight.w600,
+                              color: const Color(0xFF0D1B2A),
+                            ),
+                          ),
+                          style: OutlinedButton.styleFrom(
+                            backgroundColor: const Color(0xFFF8FAFC),
+                            side: const BorderSide(color: Color(0xFFCBD5E1), width: 1.2),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -937,10 +1049,10 @@ class _AuthCardState extends State<AuthCard> {
               ],
 
               // Footer
-              const SizedBox(height: 20),
+              const SizedBox(height: 24),
               DefaultTextStyle(
                 style: GoogleFonts.inter(
-                  fontSize: 12,
+                  fontSize: 12.5,
                   color: const Color(0xFF667085),
                 ),
                 textAlign: TextAlign.center,
@@ -948,8 +1060,6 @@ class _AuthCardState extends State<AuthCard> {
               ),
             ],
           ),
-        ),
-      ),
     );
   }
 
