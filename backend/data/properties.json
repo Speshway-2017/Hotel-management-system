@@ -68,8 +68,8 @@
       "channelWhatsApp": true,
       "channelPush": false
     },
-    "createdAt": "2026-12-17T06:42:09.297Z",
-    "updatedAt": "2026-12-17T06:42:09.322Z"
+    "createdAt": "2026-12-18T03:47:42.102Z",
+    "updatedAt": "2026-12-18T03:47:42.106Z"
   },
   {
     "id": "HS-GOA",
@@ -140,8 +140,8 @@
       "channelWhatsApp": true,
       "channelPush": false
     },
-    "createdAt": "2026-12-17T06:42:09.325Z",
-    "updatedAt": "2026-12-17T06:42:09.352Z"
+    "createdAt": "2026-12-18T03:47:42.108Z",
+    "updatedAt": "2026-12-18T03:47:42.111Z"
   },
   {
     "id": "HS-KER",
@@ -212,8 +212,8 @@
       "channelWhatsApp": true,
       "channelPush": false
     },
-    "createdAt": "2026-12-17T06:42:09.357Z",
-    "updatedAt": "2026-12-17T06:42:09.391Z"
+    "createdAt": "2026-12-18T03:47:42.114Z",
+    "updatedAt": "2026-12-18T03:47:42.117Z"
   },
   {
     "_id": "HS-505NZ",
@@ -678,5 +678,77 @@
     },
     "createdAt": "2026-09-23T09:43:47.129Z",
     "updatedAt": "2026-09-25T05:23:49.680Z"
+  },
+  {
+    "id": "HS-JAI",
+    "_id": "HS-JAI",
+    "name": "Rambagh Residency",
+    "city": "Madhapur,Hyderabad",
+    "rooms": 50,
+    "occupancy": 76,
+    "adr": 8500,
+    "revpar": 6460,
+    "status": "Active",
+    "gm": "Vikramaditya Singh",
+    "assignedAdmin": null,
+    "subscriptionTier": "Enterprise",
+    "subscriptionStatus": "Active",
+    "commissionRate": 12,
+    "settings": {
+      "logo": "",
+      "address": "",
+      "city": "",
+      "state": "",
+      "country": "India",
+      "pincode": "",
+      "phone": "",
+      "email": "",
+      "website": "",
+      "gstin": "",
+      "classification": "3-Star",
+      "description": "",
+      "amenities": [],
+      "highlights": [],
+      "propertyPolicies": "",
+      "locationMap": "",
+      "facebook": "",
+      "instagram": "",
+      "twitter": "",
+      "linkedin": "",
+      "gstEnabled": true,
+      "cgst": 9,
+      "sgst": 9,
+      "igst": 18,
+      "hsnSac": "996311",
+      "taxInclusive": true,
+      "checkInTime": "12:00",
+      "checkOutTime": "11:00",
+      "earlyCheckInCharge": 0,
+      "lateCheckOutCharge": 0,
+      "cancellationPolicy": "Free cancellation up to 24 hours prior to check-in. Cancellation within 24 hours will attract a 1-night tariff penalty.",
+      "noShowPolicy": "No-show will attract 100% room charge penalty.",
+      "refundPolicy": "Refunds are processed within 5-7 business days.",
+      "paymentMethods": [
+        "UPI",
+        "Card",
+        "Cash"
+      ],
+      "advancePaymentPercent": 100,
+      "securityDeposit": 0,
+      "bookingRules": "Guests must produce valid identity documentation on arrival.",
+      "reservationSettings": "Auto-release unconfirmed rooms after 2 hours.",
+      "paymentConfig": "Razorpay Checkout API Integration",
+      "notifyOnBooking": true,
+      "notifyOnPayment": true,
+      "notifyOnCancellation": true,
+      "notifyOnCheckInOut": true,
+      "notifyOnGuestService": true,
+      "channelEmail": true,
+      "channelSms": false,
+      "channelWhatsApp": true,
+      "channelPush": false
+    },
+    "createdAt": "2026-12-18T03:47:42.094Z",
+    "updatedAt": "2026-12-18T03:47:42.099Z"
   }
 ]

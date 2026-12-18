@@ -30,5 +30,53 @@
     "time": "27/11/2026, 4:23:48 pm",
     "createdAt": "2026-11-27T10:53:48.198Z",
     "updatedAt": "2026-11-27T10:53:48.198Z"
+  },
+  {
+    "id": "L-52077",
+    "_id": "L-52077",
+    "user": "anonymous",
+    "role": "system",
+    "action": "Security: REVOKED_SESSION_ACCESS",
+    "module": "Security",
+    "property": "Global",
+    "description": "Attempted access using revoked or missing session (ef748269-a2b6-4b9b-9f1b-4bf13d629f99)",
+    "status": "Logged",
+    "entity": "/api/notifications/unread-count",
+    "ip": "127.0.0.1",
+    "time": "17/12/2026, 4:00:01 pm",
+    "createdAt": "2026-12-17T10:30:01.810Z",
+    "updatedAt": "2026-12-17T10:30:01.810Z"
+  },
+  {
+    "id": "L-82536",
+    "_id": "L-82536",
+    "user": "anonymous",
+    "role": "system",
+    "action": "Security: TOKEN_MANIPULATION_OR_INVALID",
+    "module": "Security",
+    "property": "Global",
+    "description": "JWT verification failed: jwt expired",
+    "status": "Logged",
+    "entity": "/api/notifications/unread-count",
+    "ip": "127.0.0.1",
+    "time": "17/12/2026, 4:53:24 pm",
+    "createdAt": "2026-12-17T11:23:24.184Z",
+    "updatedAt": "2026-12-17T11:23:24.184Z"
+  },
+  {
+    "id": "L-90599",
+    "_id": "L-90599",
+    "user": "anonymous",
+    "role": "system",
+    "action": "Security: SOCKET_AUTH_FAILED",
+    "module": "Security",
+    "property": "Global",
+    "description": "Rejected Socket.io connection with invalid token: jwt expired",
+    "status": "Logged",
+    "entity": "SOCKET_AUTH_FAILED",
+    "ip": "127.0.0.1",
+    "time": "17/12/2026, 4:53:24 pm",
+    "createdAt": "2026-12-17T11:23:24.193Z",
+    "updatedAt": "2026-12-17T11:23:24.193Z"
   }
 ]

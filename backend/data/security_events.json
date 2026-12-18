@@ -28,5 +28,52 @@
     "metadata": {},
     "_id": "SEC-1795776828196-yqi8u",
     "createdAt": "2026-11-27T10:53:48.196Z"
+  },
+  {
+    "type": "REVOKED_SESSION_ACCESS",
+    "severity": "medium",
+    "userId": null,
+    "userEmail": "",
+    "role": "",
+    "propertyId": null,
+    "ip": "127.0.0.1",
+    "method": "GET",
+    "path": "/api/notifications/unread-count",
+    "details": "Attempted access using revoked or missing session (ef748269-a2b6-4b9b-9f1b-4bf13d629f99)",
+    "metadata": {},
+    "_id": "SEC-1797503401805-bxvbt",
+    "createdAt": "2026-12-17T10:30:01.805Z"
+  },
+  {
+    "type": "TOKEN_MANIPULATION_OR_INVALID",
+    "severity": "medium",
+    "userId": null,
+    "userEmail": "",
+    "role": "",
+    "propertyId": null,
+    "ip": "127.0.0.1",
+    "method": "GET",
+    "path": "/api/notifications/unread-count",
+    "details": "JWT verification failed: jwt expired",
+    "metadata": {},
+    "_id": "SEC-1797506604180-oinxq",
+    "createdAt": "2026-12-17T11:23:24.180Z"
+  },
+  {
+    "type": "SOCKET_AUTH_FAILED",
+    "severity": "medium",
+    "userId": null,
+    "userEmail": "",
+    "role": "",
+    "propertyId": null,
+    "ip": "127.0.0.1",
+    "method": "",
+    "path": "",
+    "details": "Rejected Socket.io connection with invalid token: jwt expired",
+    "metadata": {
+      "ip": "127.0.0.1"
+    },
+    "_id": "SEC-1797506604191-nwr0q",
+    "createdAt": "2026-12-17T11:23:24.191Z"
   }
 ]
