@@ -40,7 +40,8 @@ export function isOriginAllowed(origin) {
 
   // Allow localhost / LAN origins during development & desktop local Vite hosting
   const isLoopback = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(cleanOrigin);
-  if (isLoopback && (!isProd || process.env.ALLOW_LOCALHOST_CORS !== 'false')) {
+  const isLan = /^https?:\/\/(10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|172\.(1[6-9]|2\d|3[0-1])\.\d{1,3}\.\d{1,3})(:\d+)?$/i.test(cleanOrigin);
+  if ((isLoopback || (!isProd && isLan)) && (!isProd || process.env.ALLOW_LOCALHOST_CORS !== 'false')) {
     return true;
   }
 

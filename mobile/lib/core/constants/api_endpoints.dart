@@ -3,7 +3,7 @@ import 'package:flutter/foundation.dart';
 
 class ApiEndpoints {
   // Local PC network configuration for physical device testing
-  static const String localHostIp = '10.50.72.74';
+  static const String localHostIp = '10.50.73.45';
   static const String localPort = '5000';
 
   // Environment URLs
