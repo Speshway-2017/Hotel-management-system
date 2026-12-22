@@ -551,11 +551,11 @@ class _AuthCardState extends State<AuthCard> {
             child: Column(
               children: [
                 Container(
-                  width: 58,
-                  height: 58,
+                  width: 68,
+                  height: 68,
                   decoration: BoxDecoration(
                     color: Colors.white,
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(18),
                     border: Border.all(color: const Color(0xFFDBEAFE), width: 1.2),
                     boxShadow: const [
                       BoxShadow(
@@ -565,18 +565,18 @@ class _AuthCardState extends State<AuthCard> {
                       ),
                     ],
                   ),
-                  padding: const EdgeInsets.all(11),
+                  padding: const EdgeInsets.all(12),
                   child: Image.asset(
                     'assets/logo.png',
                     fit: BoxFit.contain,
                     errorBuilder: (context, error, stackTrace) => const Icon(
                       Icons.hotel_rounded,
-                      size: 28,
+                      size: 32,
                       color: Color(0xFF0D1B2A),
                     ),
                   ),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 14),
                 RichText(
                   textAlign: TextAlign.center,
                   text: TextSpan(
@@ -584,7 +584,7 @@ class _AuthCardState extends State<AuthCard> {
                       TextSpan(
                         text: 'Hour ',
                         style: GoogleFonts.outfit(
-                          fontSize: 20,
+                          fontSize: 24,
                           fontWeight: FontWeight.w800,
                           color: const Color(0xFF0D1B2A),
                           letterSpacing: -0.3,
@@ -593,7 +593,7 @@ class _AuthCardState extends State<AuthCard> {
                       TextSpan(
                         text: 'Stay',
                         style: GoogleFonts.outfit(
-                          fontSize: 20,
+                          fontSize: 24,
                           fontWeight: FontWeight.w800,
                           color: const Color(0xFF2563EB),
                           letterSpacing: -0.3,
@@ -602,12 +602,12 @@ class _AuthCardState extends State<AuthCard> {
                     ],
                   ),
                 ),
-                const SizedBox(height: 2),
+                const SizedBox(height: 4),
                 Text(
                   'Flexible Hourly Stays',
                   textAlign: TextAlign.center,
                   style: GoogleFonts.inter(
-                    fontSize: 12,
+                    fontSize: 13,
                     fontWeight: FontWeight.w500,
                     color: const Color(0xFF64748B),
                   ),

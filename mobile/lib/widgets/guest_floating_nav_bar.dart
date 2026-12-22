@@ -13,7 +13,6 @@ class GuestBottomNav extends StatelessWidget {
     this.activeBookingsCount = 0,
   });
 
-
   static const List<GuestNavItem> items = [
     GuestNavItem(
       label: 'Bookings',
@@ -42,121 +41,36 @@ class GuestBottomNav extends StatelessWidget {
     ),
   ];
 
-  static const double barHeight = 68.0;
-  static const double raisedDiameter = 56.0;
+  static const double barHeight = 62.0;
 
   @override
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.of(context).padding.bottom;
-    final totalHeight = barHeight + bottomInset + 14.0;
 
-    return SizedBox(
-      height: totalHeight,
-      child: Stack(
-        clipBehavior: Clip.none,
-        alignment: Alignment.bottomCenter,
-        children: [
-          // 1. Full-Width Navigation Bar Container (Deep Navy with soft elevation shadow)
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            child: Container(
-              height: barHeight + bottomInset,
-              padding: EdgeInsets.only(bottom: bottomInset > 0 ? bottomInset : 4),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                border: const Border(
-                  top: BorderSide(color: Color(0xFFE2E8F0), width: 1),
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: const Color(0xFF0D1B2A).withAlpha(14),
-                    blurRadius: 16,
-                    offset: const Offset(0, -4),
-                  ),
-                ],
-              ),
-              child: Row(
-                children: List.generate(
-                  items.length,
-                  (index) => Expanded(
-                    child: _buildNavItem(
-                      context,
-                      index,
-                      items[index],
-                    ),
-                  ),
-                ),
-              ),
-            ),
+    return Container(
+      height: barHeight + bottomInset,
+      padding: EdgeInsets.only(bottom: bottomInset > 0 ? bottomInset : 4),
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        border: Border(
+          top: BorderSide(color: Color(0xFFE2E8F0), width: 1),
+        ),
+      ),
+      child: Row(
+        children: List.generate(
+          items.length,
+          (index) => Expanded(
+            child: _buildNavItem(index, items[index]),
           ),
-
-          // 2. Raised Circular Active-Tab Indicator in Cream #FFF7E6 with Deep Navy icon
-          AnimatedPositioned(
-            duration: const Duration(milliseconds: 280),
-            curve: Curves.easeOutCubic,
-            left: _indicatorLeft(context),
-            bottom: barHeight + bottomInset - (raisedDiameter / 2) - 4,
-            child: GestureDetector(
-              onTap: () {
-                HapticFeedback.selectionClick();
-                onTap(currentIndex);
-              },
-              child: Container(
-                width: raisedDiameter,
-                height: raisedDiameter,
-                decoration: BoxDecoration(
-                  color: const Color(0xFF2563EB),
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: Colors.white,
-                    width: 3.0,
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: const Color(0xFF2563EB).withAlpha(70),
-                      blurRadius: 14,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
-                ),
-                child: Center(
-                  child: AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 200),
-                    transitionBuilder: (child, anim) =>
-                        ScaleTransition(scale: anim, child: child),
-                    child: Icon(
-                      items[currentIndex].activeIcon,
-                      key: ValueKey<int>(currentIndex),
-                      color: Colors.white,
-                      size: 24,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
 
-  double _indicatorLeft(BuildContext context) {
-    final screenWidth = MediaQuery.of(context).size.width;
-    final itemWidth = screenWidth / items.length;
-
-    return (itemWidth * currentIndex) +
-        (itemWidth / 2) -
-        (raisedDiameter / 2);
-  }
-
-  Widget _buildNavItem(
-    BuildContext context,
-    int index,
-    GuestNavItem item,
-  ) {
+  Widget _buildNavItem(int index, GuestNavItem item) {
     final bool selected = currentIndex == index;
+    const Color activeColor = Color(0xFF2563EB);
+    const Color inactiveColor = Color(0xFF64748B);
 
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
@@ -169,39 +83,23 @@ class GuestBottomNav extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            if (!selected) ...[
-              Icon(
-                item.icon,
-                size: 22,
-                color: const Color(0xFF64748B),
+            Icon(
+              selected ? item.activeIcon : item.icon,
+              size: 22,
+              color: selected ? activeColor : inactiveColor,
+            ),
+            const SizedBox(height: 4),
+            Text(
+              item.label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: selected ? activeColor : inactiveColor,
+                fontSize: 10.5,
+                fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                letterSpacing: -0.1,
               ),
-              const SizedBox(height: 4),
-              Text(
-                item.label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: Color(0xFF64748B),
-                  fontSize: 10.5,
-                  fontWeight: FontWeight.w500,
-                  letterSpacing: -0.1,
-                ),
-              ),
-            ] else ...[
-              // Active tab space reserved for the raised circular indicator
-              const SizedBox(height: 24),
-              Text(
-                item.label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: Color(0xFF2563EB),
-                  fontSize: 10.5,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: -0.1,
-                ),
-              ),
-            ],
+            ),
           ],
         ),
       ),

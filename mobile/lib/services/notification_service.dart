@@ -231,8 +231,8 @@ class NotificationService {
         });
       }
 
-      // 10. Handle Token Refresh
-      messaging.onTokenRefresh.listen((newToken) async {
+      // 10. Handle Token Registration / Refresh
+      messaging.onRegistered.listen((newToken) async {
         debugPrint('🔄 [FCM REFRESH] FCM Token refreshed.');
         _cachedToken = newToken;
         await syncTokenWithBackend(newToken);
@@ -240,7 +240,7 @@ class NotificationService {
 
       // 11. Fetch current device token & subscribe to broadcast topics
       try {
-        _cachedToken = await messaging.getToken();
+        await messaging.register();
         if (_cachedToken != null) {
           debugPrint('📱 [FCM DEVICE TOKEN GENERATED SUCCESSFULLY] (redacted for security)');
 
@@ -255,7 +255,7 @@ class NotificationService {
           // Automatically sync with backend if user is already authenticated
           unawaited(syncTokenWithBackend(_cachedToken));
         } else {
-          debugPrint('⚠️ [FCM TOKEN] getToken returned null (may occur on non-supported platforms).');
+          debugPrint('⚠️ [FCM TOKEN] register() awaiting onRegistered callback.');
         }
       } catch (tokenErr) {
         debugPrint('⚠️ [FCM TOKEN] Failed to retrieve device token: $tokenErr');
@@ -362,8 +362,8 @@ class NotificationService {
       String? token = explicitToken ?? _cachedToken;
       if (token == null || token.isEmpty) {
         try {
-          token = await FirebaseMessaging.instance.getToken();
-          _cachedToken = token;
+          await FirebaseMessaging.instance.register();
+          token = _cachedToken;
         } catch (_) {}
       }
 

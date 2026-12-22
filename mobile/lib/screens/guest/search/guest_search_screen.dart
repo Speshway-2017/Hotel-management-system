@@ -87,8 +87,19 @@ class _GuestSearchScreenState extends State<GuestSearchScreen> {
     try {
       // 1. Fetch live properties from MongoDB
       final propRes = await ApiService.get(ApiEndpoints.publicProperties);
+      if (!propRes.success) {
+        // Don't chain multiple slow failing requests when the backend is unreachable
+        if (mounted) {
+          setState(() {
+            _errorMessage = propRes.message ?? 'Unable to connect to the hotel server.';
+            _isLoading = false;
+          });
+        }
+        return;
+      }
+
       List<Map<String, dynamic>> fetchedProps = [];
-      if (propRes.success && propRes.data is List) {
+      if (propRes.data is List) {
         fetchedProps = (propRes.data as List)
             .map((e) => e as Map<String, dynamic>)
             .where((p) {
@@ -144,7 +155,9 @@ class _GuestSearchScreenState extends State<GuestSearchScreen> {
       // Fallback: If public endpoint returned empty, read from RoomProvider
       if (loadedRooms.isEmpty && mounted) {
         final roomProv = context.read<RoomProvider>();
-        await roomProv.fetchAll(silent: true);
+        if (roomProv.rooms.isEmpty && roomRes.success) {
+          await roomProv.fetchAll(silent: true);
+        }
         loadedRooms = roomProv.rooms.where((rm) {
           final num = rm.roomNumber.toLowerCase();
           final cat = rm.category.toLowerCase();
@@ -156,6 +169,9 @@ class _GuestSearchScreenState extends State<GuestSearchScreen> {
       if (mounted) {
         setState(() {
           _rooms = loadedRooms;
+          if (!roomRes.success && loadedRooms.isEmpty) {
+            _errorMessage = roomRes.message ?? 'Unable to load rooms from the server.';
+          }
           _isLoading = false;
         });
       }
@@ -368,14 +384,15 @@ class _GuestSearchScreenState extends State<GuestSearchScreen> {
     final filtered = _deduplicatedRooms;
 
     return Scaffold(
-      backgroundColor: background,
+      backgroundColor: const Color(0xFFF6F7F9),
       appBar: AppBar(
         backgroundColor: navy,
         elevation: 0,
+        centerTitle: false,
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: gold, size: 20),
+          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: white, size: 19),
           onPressed: () {
             if (widget.onNavigateTab != null) {
               widget.onNavigateTab!(2);
@@ -387,14 +404,15 @@ class _GuestSearchScreenState extends State<GuestSearchScreen> {
         title: const Text(
           'Search & Explore',
           style: TextStyle(
-            color: cream,
+            color: white,
             fontSize: 17,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w700,
+            letterSpacing: -0.2,
           ),
         ),
       ),
       body: RefreshIndicator(
-        color: purple,
+        color: navy,
         backgroundColor: white,
         onRefresh: () => _loadPropertiesAndRooms(silent: true),
         child: CustomScrollView(
@@ -417,11 +435,11 @@ class _GuestSearchScreenState extends State<GuestSearchScreen> {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      CircularProgressIndicator(color: purple),
+                      CircularProgressIndicator(color: navy, strokeWidth: 2.5),
                       SizedBox(height: 12),
                       Text(
-                        'Searching luxury rooms & live availability...',
-                        style: TextStyle(color: muted, fontSize: 13, fontWeight: FontWeight.w600),
+                        'Loading available rooms...',
+                        style: TextStyle(color: Color(0xFF64748B), fontSize: 13, fontWeight: FontWeight.w500),
                       ),
                     ],
                   ),
@@ -517,9 +535,9 @@ class _GuestSearchScreenState extends State<GuestSearchScreen> {
     return Container(
       decoration: const BoxDecoration(
         color: white,
-        border: Border(bottom: BorderSide(color: cardBorder)),
+        border: Border(bottom: BorderSide(color: Color(0xFFE5E7EB))),
       ),
-      padding: const EdgeInsets.fromLTRB(0, 14, 0, 12),
+      padding: const EdgeInsets.fromLTRB(0, 14, 0, 14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -531,31 +549,31 @@ class _GuestSearchScreenState extends State<GuestSearchScreen> {
                 // 1. Search Bar
                 Expanded(
                   child: Container(
-                    height: 42,
+                    height: 46,
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF1F5F9),
+                      color: const Color(0xFFF3F4F6),
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: cardBorder),
+                      border: Border.all(color: const Color(0xFFE5E7EB)),
                     ),
                     child: TextField(
                       controller: _searchController,
                       onChanged: (val) => setState(() => _searchQuery = val),
                       style: const TextStyle(
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w600,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w500,
                         color: navy,
                       ),
                       decoration: InputDecoration(
-                        hintText: 'Search city, hotel, room, WiFi...',
+                        hintText: 'Search city, hotel, room...',
                         hintStyle: const TextStyle(
-                          color: muted,
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.normal,
+                          color: Color(0xFF94A3B8),
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w400,
                         ),
-                        prefixIcon: const Icon(Icons.search_rounded, color: purple, size: 19),
+                        prefixIcon: const Icon(Icons.search_rounded, color: Color(0xFF64748B), size: 20),
                         suffixIcon: _searchQuery.isNotEmpty
                             ? IconButton(
-                                icon: const Icon(Icons.clear, color: muted, size: 16),
+                                icon: const Icon(Icons.close_rounded, color: Color(0xFF64748B), size: 17),
                                 onPressed: () {
                                   _searchController.clear();
                                   setState(() => _searchQuery = '');
@@ -563,12 +581,12 @@ class _GuestSearchScreenState extends State<GuestSearchScreen> {
                               )
                             : null,
                         border: InputBorder.none,
-                        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
                       ),
                     ),
                   ),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: 10),
 
                 // 2. Filter Button beside Search Bar
                 _buildSearchFilterButton(),
@@ -921,6 +939,7 @@ class _GuestSearchScreenState extends State<GuestSearchScreen> {
   Widget _buildSearchFilterButton() {
     final activeCount = _activeFiltersCount;
     final isFiltered = activeCount > 0;
+    final isActive = _isFilterMenuOpen || isFiltered;
 
     return InkWell(
       onTap: () {
@@ -928,47 +947,38 @@ class _GuestSearchScreenState extends State<GuestSearchScreen> {
       },
       borderRadius: BorderRadius.circular(12),
       child: Container(
-        height: 42,
-        padding: const EdgeInsets.symmetric(horizontal: 11),
+        height: 46,
+        padding: const EdgeInsets.symmetric(horizontal: 13),
         decoration: BoxDecoration(
-          color: (_isFilterMenuOpen || isFiltered) ? navy : const Color(0xFFF8FAFC),
+          color: isActive ? navy : white,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: (_isFilterMenuOpen || isFiltered) ? gold : cardBorder,
-            width: 1.2,
+            color: isActive ? navy : const Color(0xFFE5E7EB),
+            width: 1.0,
           ),
-          boxShadow: (_isFilterMenuOpen || isFiltered)
-              ? [
-                  BoxShadow(
-                    color: navy.withAlpha(35),
-                    blurRadius: 6,
-                    offset: const Offset(0, 2),
-                  ),
-                ]
-              : null,
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(
               Icons.tune_rounded,
-              size: 15,
-              color: (_isFilterMenuOpen || isFiltered) ? gold : purple,
+              size: 16,
+              color: isActive ? white : navy,
             ),
-            const SizedBox(width: 5),
+            const SizedBox(width: 6),
             Text(
               isFiltered ? 'Filters ($activeCount)' : 'Filters',
               style: TextStyle(
-                fontSize: 12,
-                fontWeight: (_isFilterMenuOpen || isFiltered) ? FontWeight.w800 : FontWeight.w600,
-                color: (_isFilterMenuOpen || isFiltered) ? cream : navy,
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: isActive ? white : navy,
               ),
             ),
-            const SizedBox(width: 3),
+            const SizedBox(width: 2),
             Icon(
               _isFilterMenuOpen ? Icons.keyboard_arrow_up_rounded : Icons.keyboard_arrow_down_rounded,
-              size: 16,
-              color: (_isFilterMenuOpen || isFiltered) ? gold : muted,
+              size: 17,
+              color: isActive ? white.withAlpha(200) : const Color(0xFF64748B),
             ),
           ],
         ),
@@ -987,7 +997,7 @@ class _GuestSearchScreenState extends State<GuestSearchScreen> {
         _searchQuery.isNotEmpty;
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
@@ -997,21 +1007,26 @@ class _GuestSearchScreenState extends State<GuestSearchScreen> {
                 '$count ${_onlyAvailable ? "Available " : ""}Rooms',
                 style: const TextStyle(
                   fontSize: 14,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                   color: navy,
+                  letterSpacing: -0.1,
                 ),
               ),
               if (_selectedCategory != 'all') ...[
-                const SizedBox(width: 6),
+                const SizedBox(width: 8),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                   decoration: BoxDecoration(
-                    color: purpleBg,
+                    color: navy.withAlpha(14),
                     borderRadius: BorderRadius.circular(6),
                   ),
                   child: Text(
                     _getCategoryDisplayName(_selectedCategory),
-                    style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: purple),
+                    style: const TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                      color: navy,
+                    ),
                   ),
                 ),
               ],
@@ -1020,19 +1035,19 @@ class _GuestSearchScreenState extends State<GuestSearchScreen> {
           if (hasActiveFilters)
             InkWell(
               onTap: _resetAllFilters,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(8),
               child: const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                padding: EdgeInsets.symmetric(horizontal: 6, vertical: 3),
                 child: Row(
                   children: [
-                    Icon(Icons.refresh_rounded, size: 14, color: purple),
+                    Icon(Icons.refresh_rounded, size: 14, color: navy),
                     SizedBox(width: 4),
                     Text(
-                      'Clear',
+                      'Reset',
                       style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        color: purple,
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
+                        color: navy,
                       ),
                     ),
                   ],
@@ -1052,16 +1067,20 @@ class _GuestSearchScreenState extends State<GuestSearchScreen> {
     final startingPrice = _getRoomStartingPrice(room);
     final gstTax = (startingPrice * 0.18).roundToDouble();
     final totalPayable = startingPrice + gstTax;
+    final cleanCategory = room.category
+        .replaceAll(RegExp(r'\s*\(?(non-?ac|ac)\)?', caseSensitive: false), '')
+        .trim();
+    final formattedPrice = NumberFormat('#,##0', 'en_IN').format(totalPayable.round());
 
     return Container(
       decoration: BoxDecoration(
         color: white,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: cardBorder),
+        border: Border.all(color: const Color(0xFFE5E7EB)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withAlpha(8),
-            blurRadius: 10,
+            color: Colors.black.withAlpha(6),
+            blurRadius: 12,
             offset: const Offset(0, 3),
           ),
         ],
@@ -1074,19 +1093,19 @@ class _GuestSearchScreenState extends State<GuestSearchScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // 1. Room Image with rating overlay
+              // 1. Room Image with clean rating badge
               Stack(
                 children: [
                   _buildRoomHeroImage(room),
                   // Rating Badge
                   Positioned(
-                    top: 10,
-                    right: 10,
+                    top: 12,
+                    right: 12,
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                       decoration: BoxDecoration(
-                        color: Colors.black.withAlpha(160),
-                        borderRadius: BorderRadius.circular(12),
+                        color: Colors.black.withAlpha(145),
+                        borderRadius: BorderRadius.circular(20),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
@@ -1097,8 +1116,8 @@ class _GuestSearchScreenState extends State<GuestSearchScreen> {
                             room.rating.toStringAsFixed(1),
                             style: const TextStyle(
                               color: white,
-                              fontSize: 11,
-                              fontWeight: FontWeight.w800,
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w700,
                             ),
                           ),
                         ],
@@ -1108,117 +1127,134 @@ class _GuestSearchScreenState extends State<GuestSearchScreen> {
                 ],
               ),
 
-              // 2. Room Name/Type, Final Amount incl. GST & Book Stay Button
+              // 2. Clean Info Section
               Padding(
-                padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  crossAxisAlignment: CrossAxisAlignment.center,
+                padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Room Name and Final Amount
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            '${room.category.replaceAll(RegExp(r'\s*\(?(non-?ac|ac)\)?', caseSensitive: false), '').trim()} • Room ${room.roomNumber}',
+                    // Title + Room number badge
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            cleanCategory,
                             style: const TextStyle(
-                              fontSize: 15.5,
-                              fontWeight: FontWeight.w800,
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
                               color: navy,
                               letterSpacing: -0.2,
                             ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
-                          if (hasBothVariants) ...[
-                            const SizedBox(height: 3),
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                              decoration: BoxDecoration(
-                                color: emerald.withAlpha(20),
-                                borderRadius: BorderRadius.circular(6),
-                                border: Border.all(color: emerald.withAlpha(80)),
-                              ),
-                              child: const Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(Icons.ac_unit_rounded, size: 10, color: emerald),
-                                  SizedBox(width: 3),
-                                  Text(
-                                    'AC & Non-AC Available',
-                                    style: TextStyle(
-                                      fontSize: 9.5,
-                                      fontWeight: FontWeight.w800,
-                                      color: emerald,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                          const SizedBox(height: 4),
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.baseline,
-                            textBaseline: TextBaseline.alphabetic,
-                            children: [
-                              if (hasBothVariants)
-                                const Text(
-                                  'From ',
-                                  style: TextStyle(
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w600,
-                                    color: muted,
-                                  ),
-                                ),
-                              Text(
-                                '₹${totalPayable.toStringAsFixed(0)}',
-                                style: const TextStyle(
-                                  fontSize: 17,
-                                  fontWeight: FontWeight.w900,
-                                  color: navy,
-                                  letterSpacing: -0.3,
-                                ),
-                              ),
-                            ],
+                        ),
+                        const SizedBox(width: 8),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFF3F4F6),
+                            borderRadius: BorderRadius.circular(6),
                           ),
-                          const Text(
-                            'Final amount (incl. GST)',
+                          child: Text(
+                            'Room ${room.roomNumber}',
+                            style: const TextStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w600,
+                              color: Color(0xFF475569),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+
+                    if (hasBothVariants) ...[
+                      const SizedBox(height: 6),
+                      const Row(
+                        children: [
+                          Icon(Icons.ac_unit_rounded, size: 12, color: Color(0xFF059669)),
+                          SizedBox(width: 4),
+                          Text(
+                            'AC & Non-AC options',
                             style: TextStyle(
-                              fontSize: 10.5,
-                              color: muted,
+                              fontSize: 11.5,
                               fontWeight: FontWeight.w500,
+                              color: Color(0xFF059669),
                             ),
                           ),
                         ],
                       ),
-                    ),
-                    const SizedBox(width: 12),
+                    ],
 
-                    // Book Stay Button (always active to view details and select dates)
-                    ElevatedButton(
-                      onPressed: () => _openRoomDetails(room),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: navy,
-                        foregroundColor: white,
-                        elevation: 0,
-                        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 11),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          side: const BorderSide(
-                            color: gold,
-                            width: 1.1,
+                    const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 12),
+                      child: Divider(height: 1, color: Color(0xFFF1F5F9)),
+                    ),
+
+                    // Price & Book Button
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.baseline,
+                              textBaseline: TextBaseline.alphabetic,
+                              children: [
+                                if (hasBothVariants)
+                                  const Text(
+                                    'From ',
+                                    style: TextStyle(
+                                      fontSize: 11.5,
+                                      fontWeight: FontWeight.w500,
+                                      color: Color(0xFF64748B),
+                                    ),
+                                  ),
+                                Text(
+                                  '₹$formattedPrice',
+                                  style: const TextStyle(
+                                    fontSize: 19,
+                                    fontWeight: FontWeight.w800,
+                                    color: navy,
+                                    letterSpacing: -0.4,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 1),
+                            const Text(
+                              'Total incl. GST',
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: Color(0xFF64748B),
+                                fontWeight: FontWeight.w400,
+                              ),
+                            ),
+                          ],
+                        ),
+                        ElevatedButton(
+                          onPressed: () => _openRoomDetails(room),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: navy,
+                            foregroundColor: white,
+                            elevation: 0,
+                            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                          ),
+                          child: const Text(
+                            'Book Stay',
+                            style: TextStyle(
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w600,
+                              color: white,
+                            ),
                           ),
                         ),
-                      ),
-                      child: const Text(
-                        'Book Stay',
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w800,
-                          color: white,
-                        ),
-                      ),
+                      ],
                     ),
                   ],
                 ),
@@ -1344,19 +1380,28 @@ class _GuestSearchScreenState extends State<GuestSearchScreen> {
     return _buildRobustRoomImage(urls, room, index + 1);
   }
 
-  Widget _buildFallbackImageGradient(RoomModel room) {
-    // As a final safety net, use reliable category imagery before plain gradient
-    final defaultCatImgs = RoomModel.getCategoryDefaultImages(room.category);
-    if (defaultCatImgs.isNotEmpty && defaultCatImgs.first.startsWith('http')) {
-      return Image.network(
-        defaultCatImgs.first,
-        height: 170,
-        width: double.infinity,
-        fit: BoxFit.cover,
-        errorBuilder: (_, _, _) => _buildPlainGradientBox(room),
-      );
+  String _getLocalFallbackAsset(String category) {
+    final c = category.toLowerCase();
+    if (c.contains('suite') || c.contains('penthouse')) {
+      return 'assets/palace_udaipur.png';
     }
-    return _buildPlainGradientBox(room);
+    if (c.contains('deluxe')) {
+      return 'assets/resort_jaipur.png';
+    }
+    if (c.contains('executive')) {
+      return 'assets/beach_goa.png';
+    }
+    return 'assets/retreat_kerala.png';
+  }
+
+  Widget _buildFallbackImageGradient(RoomModel room) {
+    return Image.asset(
+      _getLocalFallbackAsset(room.category),
+      height: 170,
+      width: double.infinity,
+      fit: BoxFit.cover,
+      errorBuilder: (_, _, _) => _buildPlainGradientBox(room),
+    );
   }
 
   Widget _buildPlainGradientBox(RoomModel room) {

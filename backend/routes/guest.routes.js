@@ -6,8 +6,10 @@ import Booking from '../models/booking.model.js';
 import Property from '../models/property.model.js';
 import Review from '../models/review.model.js';
 import Notification from '../models/notification.model.js';
+import Session from '../models/session.model.js';
 import { Room, Feedback, Payment, Approval } from '../models/managerData.model.js';
 import { clearUserCache } from '../middleware/auth.middleware.js';
+import { dashboardRateLimiter } from '../middleware/security.middleware.js';
 import { verifyAccessToken, revokeAllUserSessions } from '../utils/tokenManager.js';
 import { getMaskedAadhaarSummary } from '../utils/aadhaarValidator.js';
 import { recordSecurityEvent } from '../services/securityMonitor.service.js';
@@ -41,6 +43,18 @@ const guestAuth = async (req, res, next) => {
       const token = req.headers.authorization.split(' ')[1];
       const decoded = verifyAccessToken(token);
       req.authPayload = decoded;
+      if (decoded.sid) {
+        const activeSession = await Session.findOne({ sessionId: decoded.sid });
+        if (!activeSession || activeSession.revokedAt) {
+          await recordSecurityEvent({
+            type: 'REVOKED_SESSION_ACCESS',
+            severity: 'medium',
+            req,
+            details: `Guest attempted access using revoked or missing session (${decoded.sid})`
+          });
+          return sendError(res, 401, 'Session expired or revoked. Please log in again.');
+        }
+      }
       if (decoded.id && mongoose.Types.ObjectId.isValid(decoded.id)) {
         req.user = await User.findById(decoded.id).select('-password -otp -otpExpires -idDocNumberEncrypted');
       }
@@ -75,6 +89,7 @@ const guestAuth = async (req, res, next) => {
 };
 
 router.use(guestAuth);
+router.use(dashboardRateLimiter);
 
 router.get('/rooms', async (req, res) => {
   try {

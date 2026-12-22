@@ -1,4 +1,5 @@
-   import 'package:flutter/material.dart';
+import 'dart:async';
+import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'core/constants/api_endpoints.dart';
 import 'core/theme/app_theme.dart';
@@ -31,29 +32,54 @@ import 'services/storage_service.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Initialize Firebase & Notification Service (FCM)
-  await NotificationService.initialize();
+  // Render UI immediately so Firebase/network delays never cause a white blank screen
+  runApp(const HourStayApp());
+
+  unawaited(_bootstrapServices());
+}
+
+Future<void> _bootstrapServices() async {
+  // Initialize Firebase & Notification Service (FCM) safely without blocking first frame
+  try {
+    await NotificationService.initialize().timeout(const Duration(seconds: 8));
+  } catch (e) {
+    debugPrint('⚠️ [APP LAUNCH] NotificationService init failed: $e');
+  }
 
   // Dynamically probe and connect to reachable HMS backend
-  final workingUrl = await ApiService.probeFastWorkingBaseUrl();
-  if (workingUrl != null) {
-    debugPrint('🚀 [APP LAUNCH] Connected to active HMS Backend: $workingUrl');
-  } else {
-    final savedUrl = await StorageService.getBaseUrl();
-    if (savedUrl != null && savedUrl.isNotEmpty && !savedUrl.contains('192.168.1.14')) {
-      ApiEndpoints.setBaseUrl(savedUrl);
+  try {
+    if (ApiEndpoints.isProduction) {
+      // Production mode: always force production URL and clear any cached local LAN IP
+      ApiEndpoints.setBaseUrl(ApiEndpoints.productionBaseUrl);
+      await StorageService.saveBaseUrl(ApiEndpoints.productionBaseUrl);
+      await StorageService.saveSocketUrl(ApiEndpoints.productionSocketUrl);
+      debugPrint('🚀 [APP LAUNCH] Production mode active: ${ApiEndpoints.productionBaseUrl}');
     } else {
-      final defaultApi = ApiEndpoints.getDefaultBaseUrl();
-      ApiEndpoints.setBaseUrl(defaultApi);
-      await StorageService.saveBaseUrl(defaultApi);
-      await StorageService.saveSocketUrl(ApiEndpoints.getDefaultSocketUrl(defaultApi));
+      final workingUrl = await ApiService.probeFastWorkingBaseUrl().timeout(const Duration(seconds: 6));
+      if (workingUrl != null) {
+        debugPrint('🚀 [APP LAUNCH] Connected to active HMS Backend: $workingUrl');
+      } else {
+        final savedUrl = await StorageService.getBaseUrl();
+        if (savedUrl != null && savedUrl.isNotEmpty && savedUrl.contains(ApiEndpoints.localHostIp)) {
+          ApiEndpoints.setBaseUrl(savedUrl);
+        } else {
+          final defaultApi = ApiEndpoints.getDefaultBaseUrl();
+          ApiEndpoints.setBaseUrl(defaultApi);
+          await StorageService.saveBaseUrl(defaultApi);
+          await StorageService.saveSocketUrl(ApiEndpoints.getDefaultSocketUrl(defaultApi));
+        }
+      }
     }
+  } catch (e) {
+    debugPrint('⚠️ [APP LAUNCH] Backend probe failed: $e');
   }
 
   // Initialize socket
-  SocketService.connect();
-
-  runApp(const HourStayApp());
+  try {
+    SocketService.connect();
+  } catch (e) {
+    debugPrint('⚠️ [APP LAUNCH] Socket connect failed: $e');
+  }
 }
 
 class HourStayApp extends StatelessWidget {

@@ -1249,12 +1249,16 @@ class _GuestRoomDetailScreenState extends State<GuestRoomDetailScreen> {
                         )
                       : Row(
                           children: [
-                            Text(
-                              title == 'Check-In' ? 'Select Check-in' : 'Select Check-out',
-                              style: const TextStyle(
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.w800,
-                                color: Color(0xFF64748B),
+                            Flexible(
+                              child: Text(
+                                title == 'Check-In' ? 'Select Check-in' : 'Select Check-out',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w800,
+                                  color: Color(0xFF64748B),
+                                ),
                               ),
                             ),
                             const SizedBox(width: 4),
@@ -1504,23 +1508,23 @@ class _GuestRoomDetailScreenState extends State<GuestRoomDetailScreen> {
               color: isAc ? purpleBg : const Color(0xFFFFFBEB),
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
-                color: isAc ? purple.withAlpha(80) : const Color(0xFFFDE68A),
-                width: 1.2,
+                color: cardBorder,
+                width: 1,
               ),
             ),
             child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 Container(
-                  padding: const EdgeInsets.all(6),
+                  padding: const EdgeInsets.all(7),
                   decoration: BoxDecoration(
-                    color: isAc ? purple : const Color(0xFFD97706),
-                    shape: BoxShape.circle,
+                    color: const Color(0xFFF1F5F9),
+                    borderRadius: BorderRadius.circular(8),
                   ),
                   child: Icon(
                     isAc ? Icons.ac_unit_rounded : Icons.air_rounded,
                     size: 16,
-                    color: white,
+                    color: navy,
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -1529,22 +1533,22 @@ class _GuestRoomDetailScreenState extends State<GuestRoomDetailScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        isAc ? 'AC Climate Comfort Package' : 'Naturally Ventilated Room (Non-AC)',
-                        style: TextStyle(
+                        isAc ? 'Air Conditioned Room (AC)' : 'Naturally Ventilated (Non-AC)',
+                        style: const TextStyle(
                           fontSize: 12.5,
-                          fontWeight: FontWeight.w800,
-                          color: isAc ? navy : const Color(0xFF92400E),
+                          fontWeight: FontWeight.w700,
+                          color: navy,
                         ),
                       ),
                       const SizedBox(height: 2),
                       Text(
                         isAc
-                            ? 'Equipped with active air conditioning & digital temperature regulator for full cooling.'
-                            : 'Naturally cooled with high-speed ceiling fan. Economy tariff (-15% tariff reduction). AC unit is disabled/excluded.',
-                        style: TextStyle(
+                            ? 'Active air conditioning with temperature control.'
+                            : 'Ceiling fan & natural airflow · Economy rate (-15%).',
+                        style: const TextStyle(
                           fontSize: 11,
-                          color: isAc ? const Color(0xFF475569) : const Color(0xFFB45309),
-                          fontWeight: FontWeight.w500,
+                          color: Color(0xFF64748B),
+                          fontWeight: FontWeight.w400,
                           height: 1.3,
                         ),
                       ),
@@ -1554,46 +1558,35 @@ class _GuestRoomDetailScreenState extends State<GuestRoomDetailScreen> {
               ],
             ),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 12),
 
-          // Included Amenities Badges
+          // Included Amenities Badges (clean, uniform style)
           Wrap(
             spacing: 8,
             runSpacing: 8,
             children: displayedAmenities.map((amenity) {
-              final isClimateFeature = climateAmenities.contains(amenity);
               return Container(
                 padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
                 decoration: BoxDecoration(
-                  color: isClimateFeature
-                      ? (isAc ? purpleBg : const Color(0xFFFEF3C7))
-                      : const Color(0xFFF8FAFC),
+                  color: const Color(0xFFF8FAFC),
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(
-                    color: isClimateFeature
-                        ? (isAc ? purple.withAlpha(120) : const Color(0xFFF59E0B).withAlpha(120))
-                        : cardBorder,
-                  ),
+                  border: Border.all(color: cardBorder),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(
                       _getAmenityIcon(amenity),
-                      size: 15,
-                      color: isClimateFeature
-                          ? (isAc ? purple : const Color(0xFFD97706))
-                          : purple,
+                      size: 14,
+                      color: const Color(0xFF475569),
                     ),
-                    const SizedBox(width: 7),
+                    const SizedBox(width: 6),
                     Text(
                       amenity,
-                      style: TextStyle(
+                      style: const TextStyle(
                         fontSize: 12,
-                        fontWeight: isClimateFeature ? FontWeight.w800 : FontWeight.w600,
-                        color: isClimateFeature
-                            ? (isAc ? navy : const Color(0xFF78350F))
-                            : navy,
+                        fontWeight: FontWeight.w600,
+                        color: navy,
                       ),
                     ),
                   ],
@@ -1785,30 +1778,50 @@ class _GuestRoomDetailScreenState extends State<GuestRoomDetailScreen> {
     );
   }
 
+  String _getLocalFallbackAsset(String category) {
+    final c = category.toLowerCase();
+    if (c.contains('suite') || c.contains('penthouse')) {
+      return 'assets/palace_udaipur.png';
+    }
+    if (c.contains('deluxe')) {
+      return 'assets/resort_jaipur.png';
+    }
+    if (c.contains('executive')) {
+      return 'assets/beach_goa.png';
+    }
+    return 'assets/retreat_kerala.png';
+  }
+
   Widget _buildFallbackImage(RoomModel room) {
-    return Container(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: room.category.toLowerCase().contains('suite')
-              ? [navy, purple]
-              : room.category.toLowerCase().contains('deluxe')
-                  ? [navyLight, const Color(0xFF2563EB)]
-                  : [navy, navyLight],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
+    return Image.asset(
+      _getLocalFallbackAsset(room.category),
+      width: double.infinity,
+      height: double.infinity,
+      fit: BoxFit.cover,
+      errorBuilder: (_, _, _) => Container(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: room.category.toLowerCase().contains('suite')
+                ? [navy, purple]
+                : room.category.toLowerCase().contains('deluxe')
+                    ? [navyLight, const Color(0xFF2563EB)]
+                    : [navy, navyLight],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
         ),
-      ),
-      child: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(Icons.hotel_rounded, size: 50, color: gold.withAlpha(180)),
-            const SizedBox(height: 8),
-            Text(
-              room.category,
-              style: const TextStyle(color: cream, fontSize: 16, fontWeight: FontWeight.bold),
-            ),
-          ],
+        child: Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(Icons.hotel_rounded, size: 50, color: gold.withAlpha(180)),
+              const SizedBox(height: 8),
+              Text(
+                room.category,
+                style: const TextStyle(color: cream, fontSize: 16, fontWeight: FontWeight.bold),
+              ),
+            ],
+          ),
         ),
       ),
     );

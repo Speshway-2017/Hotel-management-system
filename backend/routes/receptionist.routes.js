@@ -1,5 +1,6 @@
 import express from 'express';
 import { protect, authorize } from '../middleware/auth.middleware.js';
+import { dashboardRateLimiter } from '../middleware/security.middleware.js';
 import { sendSuccess, sendError } from '../utils/response.js';
 import Booking from '../models/booking.model.js';
 import User from '../models/user.model.js';
@@ -52,6 +53,7 @@ const findBookingById = async (id, propertyId) => {
 
 // All receptionist routes are protected and restricted to receptionist / admin / manager role
 router.use(protect);
+router.use(dashboardRateLimiter);
 router.use(authorize('receptionist', 'admin', 'super-admin', 'manager'));
 
 // ==========================================

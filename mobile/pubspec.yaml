@@ -40,8 +40,8 @@ dependencies:
   provider: ^6.1.5+1
   intl: ^0.20.3
   google_fonts: ^8.2.1
-  firebase_core: ^4.14.0
-  firebase_messaging: ^16.6.0
+  firebase_core: ^5.3.0
+  firebase_messaging: ^17.2.0
   image_picker: ^1.2.3
   pdf: ^3.13.0
   printing: ^5.15.0
@@ -78,6 +78,9 @@ flutter:
   assets:
     - assets/logo.png
     - assets/retreat_kerala.png
+    - assets/palace_udaipur.png
+    - assets/resort_jaipur.png
+    - assets/beach_goa.png
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

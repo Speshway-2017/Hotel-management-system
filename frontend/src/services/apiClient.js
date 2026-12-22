@@ -160,6 +160,11 @@ export async function apiRequest(path, options = {}, _isRetry = false) {
         if (refreshed) {
           return apiRequest(path, options, true);
         }
+        if (typeof window !== 'undefined') {
+          window.dispatchEvent(new CustomEvent('session-expired', {
+            detail: { reason: 'Your session has expired. Please sign in again.' }
+          }));
+        }
       }
 
       let data;
@@ -176,8 +181,21 @@ export async function apiRequest(path, options = {}, _isRetry = false) {
       }
 
       if (!response.ok) {
+        const retryAfterHeader = response.headers.get('retry-after');
+        const retryAfter = retryAfterHeader ? Number(retryAfterHeader) : null;
+        if (response.status === 429 && typeof window !== 'undefined') {
+          window.dispatchEvent(new CustomEvent('rate-limit-exceeded', {
+            detail: {
+              retryAfter: Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter : 60,
+              message: data.message || 'Too many requests. Please slow down and try again shortly.'
+            }
+          }));
+        }
         const error = new Error(data.message || `Request failed with status ${response.status}`);
         error.status = response.status;
+        if (Number.isFinite(retryAfter) && retryAfter > 0) {
+          error.retryAfter = retryAfter;
+        }
         error.response = { status: response.status, data };
         throw error;
       }

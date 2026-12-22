@@ -66,28 +66,48 @@ socket.on('connect', () => {
 });
 
 socket.on('reconnect', () => {
+  invalidateApiCache();
   joinCurrentProperty();
 });
 
-socket.on('connect_error', () => {
-  // Silent fallback without console spam
+socket.on('connect_error', (err) => {
+  const msg = String(err?.message || '').toLowerCase();
+  if (msg.includes('unauthorized') || msg.includes('jwt') || msg.includes('token') || msg.includes('session')) {
+    socket.disconnect();
+    if (typeof window !== 'undefined' && getAuthToken()) {
+      window.dispatchEvent(new CustomEvent('session-expired', {
+        detail: { reason: 'Your real-time session expired. Please sign in again.' }
+      }));
+    }
+  }
 });
 
 // Re-join property or reconnect with updated JWT if login/logout/refresh occurs
 if (typeof window !== 'undefined') {
   window.addEventListener('storage', (e) => {
     if (e.key === 'hms_user' || e.key === 'hms_token') {
-      reconnectSocketWithAuth();
+      if (getAuthToken()) {
+        reconnectSocketWithAuth();
+      } else {
+        socket.disconnect();
+      }
     }
   });
   window.addEventListener('user-profile-updated', () => {
-    reconnectSocketWithAuth();
+    if (getAuthToken()) {
+      reconnectSocketWithAuth();
+    }
   });
   window.addEventListener('auth-token-refreshed', () => {
-    reconnectSocketWithAuth();
+    if (getAuthToken()) {
+      reconnectSocketWithAuth();
+    }
   });
   window.addEventListener('user-logged-out', () => {
-    reconnectSocketWithAuth();
+    socket.disconnect();
+  });
+  window.addEventListener('session-expired', () => {
+    socket.disconnect();
   });
 }
 

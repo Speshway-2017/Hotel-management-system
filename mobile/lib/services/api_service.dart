@@ -150,7 +150,7 @@ class ApiService {
     final currentBase = await getBaseUrl();
 
     try {
-      final response = await requestFn(currentBase, headers).timeout(const Duration(seconds: 4));
+      final response = await requestFn(currentBase, headers).timeout(const Duration(seconds: 8));
       if (response.statusCode == 401 && !isRetry && headers.containsKey('Authorization')) {
         final refreshed = await _tryRefreshToken(currentBase);
         if (refreshed) {
@@ -181,7 +181,9 @@ class ApiService {
         success: false,
         statusCode: 500,
         message: e is SocketException || e is TimeoutException
-            ? 'Unable to connect to HMS server ($currentBase). Please ensure your PC and phone are on the same Wi-Fi network (IP: 192.168.88.17).'
+            ? (ApiEndpoints.isProduction
+                ? 'Unable to reach HMS server ($currentBase). Please check your internet connection and try again.'
+                : 'Unable to connect to local HMS server ($currentBase). Please ensure your PC and phone are on the same Wi-Fi network (IP: ${ApiEndpoints.localHostIp}).')
             : 'Connection error: ${e.toString()}',
       );
     }

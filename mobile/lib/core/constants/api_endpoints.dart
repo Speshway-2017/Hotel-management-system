@@ -13,8 +13,16 @@ class ApiEndpoints {
   static const String devSocketUrl = 'http://$localHostIp:$localPort';
   static const String productionSocketUrl = 'https://booknstay.speshway.site';
 
-  // Build mode awareness
-  static bool get isProduction => kReleaseMode;
+  // Single environment switch:
+  // - true  -> Production server (works on any network / Wi-Fi / mobile data)
+  // - false -> Local PC backend server (same Wi-Fi network)
+  static const bool useProduction = bool.fromEnvironment(
+    'USE_PRODUCTION',
+    defaultValue: false,
+  );
+
+  // Build mode awareness (true in release builds OR when useProduction = true)
+  static bool get isProduction => kReleaseMode || useProduction;
 
   static String baseUrl = getDefaultBaseUrl();
 
@@ -23,7 +31,7 @@ class ApiEndpoints {
   }
 
   static String getDefaultBaseUrl() {
-    if (kReleaseMode) {
+    if (isProduction) {
       return productionBaseUrl;
     }
     if (kIsWeb) {
@@ -38,15 +46,15 @@ class ApiEndpoints {
   }
 
   static List<String> getCandidateBaseUrls() {
-    if (kReleaseMode) {
+    if (isProduction) {
       return const [productionBaseUrl];
     }
     if (kIsWeb) {
       return const ['http://localhost:$localPort/api'];
     }
     return const [
-      devBaseUrl,
       'http://127.0.0.1:$localPort/api',
+      devBaseUrl,
       'http://10.0.2.2:$localPort/api',
       'http://localhost:$localPort/api',
     ];
@@ -57,7 +65,7 @@ class ApiEndpoints {
     if (activeBase.endsWith('/api')) {
       return activeBase.substring(0, activeBase.length - 4);
     }
-    if (kReleaseMode) {
+    if (isProduction) {
       return productionSocketUrl;
     }
     if (kIsWeb) {

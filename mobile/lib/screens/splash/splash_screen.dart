@@ -28,7 +28,7 @@ class _SplashScreenState extends State<SplashScreen>
 
     _logoController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 900),
+      duration: const Duration(milliseconds: 700),
     );
 
     _scaleAnimation = Tween<double>(begin: 0.9, end: 1.0).animate(
@@ -54,7 +54,7 @@ class _SplashScreenState extends State<SplashScreen>
 
     _progressController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 1800),
+      duration: const Duration(milliseconds: 2200),
     );
 
     _progressAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
@@ -70,7 +70,7 @@ class _SplashScreenState extends State<SplashScreen>
   }
 
   Future<void> _checkNextScreen() async {
-    await Future.delayed(const Duration(milliseconds: 2000));
+    await Future.delayed(const Duration(milliseconds: 2500));
 
     if (!mounted) return;
 
@@ -96,7 +96,7 @@ class _SplashScreenState extends State<SplashScreen>
             child: child,
           );
         },
-        transitionDuration: const Duration(milliseconds: 450),
+        transitionDuration: const Duration(milliseconds: 350),
       ),
     );
   }
@@ -138,11 +138,11 @@ class _SplashScreenState extends State<SplashScreen>
                           Transform.scale(
                             scale: _scaleAnimation.value,
                             child: Container(
-                              width: 88,
-                              height: 88,
+                              width: 72,
+                              height: 72,
                               decoration: BoxDecoration(
                                 color: AppColors.surface,
-                                borderRadius: BorderRadius.circular(22),
+                                borderRadius: BorderRadius.circular(18),
                                 border: Border.all(
                                   color: AppColors.border,
                                   width: 1,
@@ -155,7 +155,7 @@ class _SplashScreenState extends State<SplashScreen>
                                   ),
                                 ],
                               ),
-                              padding: const EdgeInsets.all(16),
+                              padding: const EdgeInsets.all(13),
                               child: Image.asset(
                                 'assets/logo.png',
                                 fit: BoxFit.contain,
@@ -167,7 +167,7 @@ class _SplashScreenState extends State<SplashScreen>
                               ),
                             ),
                           ),
-                          const SizedBox(height: 22),
+                          const SizedBox(height: 18),
                           Transform.translate(
                             offset: Offset(0, _slideAnimation.value),
                             child: Column(
@@ -178,7 +178,7 @@ class _SplashScreenState extends State<SplashScreen>
                                       TextSpan(
                                         text: 'Hour ',
                                         style: GoogleFonts.outfit(
-                                          fontSize: 30,
+                                          fontSize: 26,
                                           fontWeight: FontWeight.w700,
                                           color: AppColors.textPrimary,
                                           letterSpacing: -0.4,
@@ -187,7 +187,7 @@ class _SplashScreenState extends State<SplashScreen>
                                       TextSpan(
                                         text: 'Stay',
                                         style: GoogleFonts.outfit(
-                                          fontSize: 30,
+                                          fontSize: 26,
                                           fontWeight: FontWeight.w700,
                                           color: AppColors.accent,
                                           letterSpacing: -0.4,
@@ -196,12 +196,12 @@ class _SplashScreenState extends State<SplashScreen>
                                     ],
                                   ),
                                 ),
-                                const SizedBox(height: 8),
+                                const SizedBox(height: 6),
                                 Text(
                                   'Stay for hours, pay for time',
                                   textAlign: TextAlign.center,
                                   style: GoogleFonts.inter(
-                                    fontSize: 13.5,
+                                    fontSize: 12.5,
                                     fontWeight: FontWeight.w500,
                                     color: AppColors.textSecondary,
                                     letterSpacing: 0.1,
@@ -226,7 +226,7 @@ class _SplashScreenState extends State<SplashScreen>
                     child: AnimatedBuilder(
                       animation: _progressAnimation,
                       builder: (context, child) {
-                        const double barWidth = 148.0;
+                        const double barWidth = 124.0;
                         const double barHeight = 3.5;
 
                         return Container(

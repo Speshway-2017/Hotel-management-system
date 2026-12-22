@@ -2266,19 +2266,25 @@ class _GuestBookingsScreenState extends State<GuestBookingsScreen> {
   // LOADING & ERROR SKELETONS
   // =========================================================================
   Widget _buildLoadingSkeleton() {
-    return ListView.separated(
+    return Padding(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 120),
-      itemCount: 3,
-      separatorBuilder: (_, _) => const SizedBox(height: 14),
-      itemBuilder: (context, index) => Container(
-        height: 220,
-        decoration: BoxDecoration(
-          color: white,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: cardBorder),
-        ),
-        child: const Center(
-          child: CircularProgressIndicator(color: purple, strokeWidth: 2.5),
+      child: Column(
+        children: List.generate(
+          3,
+          (index) => Padding(
+            padding: EdgeInsets.only(bottom: index == 2 ? 0 : 14),
+            child: Container(
+              height: 220,
+              decoration: BoxDecoration(
+                color: white,
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(color: cardBorder),
+              ),
+              child: const Center(
+                child: CircularProgressIndicator(color: purple, strokeWidth: 2.5),
+              ),
+            ),
+          ),
         ),
       ),
     );

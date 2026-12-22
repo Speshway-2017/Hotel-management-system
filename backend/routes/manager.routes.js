@@ -1,6 +1,7 @@
 import express from 'express';
 import mongoose from 'mongoose';
 import { protect, authorize } from '../middleware/auth.middleware.js';
+import { dashboardRateLimiter } from '../middleware/security.middleware.js';
 import { sendSuccess, sendError } from '../utils/response.js';
 import User from '../models/user.model.js';
 import Booking from '../models/booking.model.js';
@@ -37,6 +38,7 @@ const router = express.Router();
 
 // All manager routes are protected and restricted to manager role
 router.use(protect);
+router.use(dashboardRateLimiter);
 router.use(authorize('manager', 'admin', 'super-admin', 'receptionist'));
 
 // Helper to seed default rooms for a property if empty

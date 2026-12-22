@@ -105,13 +105,13 @@ class _GuestProfileScreenState extends State<GuestProfileScreen> {
             _buildSettingsActionCard(context),
             const SizedBox(height: 20),
 
-            // 5. Sign Out / Logout Action Button (always visible for Guest Account & Guest Mode)
-            _buildSignOutButton(context, authProvider),
             if (user != null) ...[
-              const SizedBox(height: 10),
-              // 6. Delete Account Action Button
+              // 5. Delete Account Action Button
               _buildDeleteAccountButton(context, authProvider),
+              const SizedBox(height: 10),
             ],
+            // 6. Sign Out / Logout Action Button (below Delete Account)
+            _buildSignOutButton(context, authProvider),
             const SizedBox(height: 16),
 
             // 7. App Footer
@@ -133,20 +133,9 @@ class _GuestProfileScreenState extends State<GuestProfileScreen> {
 
     return Container(
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [navy, navyLight],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: gold.withAlpha(90), width: 1.2),
-        boxShadow: [
-          BoxShadow(
-            color: navy.withAlpha(80),
-            blurRadius: 16,
-            offset: const Offset(0, 6),
-          ),
-        ],
+        color: white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: cardBorder, width: 1),
       ),
       padding: const EdgeInsets.all(20),
       child: Column(
@@ -160,19 +149,12 @@ class _GuestProfileScreenState extends State<GuestProfileScreen> {
                 child: Stack(
                   children: [
                     Container(
-                      width: 76,
-                      height: 76,
+                      width: 68,
+                      height: 68,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: cream,
-                        border: Border.all(color: gold, width: 2.5),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withAlpha(60),
-                            blurRadius: 10,
-                            offset: const Offset(0, 4),
-                          ),
-                        ],
+                        color: const Color(0xFFF1F5F9),
+                        border: Border.all(color: const Color(0xFFCBD5E1), width: 1.5),
                       ),
                       child: ClipOval(
                         child: Builder(
@@ -238,21 +220,14 @@ class _GuestProfileScreenState extends State<GuestProfileScreen> {
                         width: 26,
                         height: 26,
                         decoration: BoxDecoration(
-                          color: gold,
+                          color: navy,
                           shape: BoxShape.circle,
-                          border: Border.all(color: navy, width: 2),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withAlpha(60),
-                              blurRadius: 4,
-                              offset: const Offset(0, 2),
-                            ),
-                          ],
+                          border: Border.all(color: white, width: 2),
                         ),
                         child: const Icon(
                           Icons.camera_alt_rounded,
-                          size: 13,
-                          color: navy,
+                          size: 12,
+                          color: white,
                         ),
                       ),
                     ),
@@ -269,18 +244,18 @@ class _GuestProfileScreenState extends State<GuestProfileScreen> {
                     Text(
                       name,
                       style: const TextStyle(
-                        fontSize: 18.5,
-                        fontWeight: FontWeight.w800,
-                        color: white,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                        color: navy,
                         letterSpacing: -0.2,
                       ),
                     ),
                     const SizedBox(height: 3),
                     Text(
                       email,
-                      style: TextStyle(
+                      style: const TextStyle(
                         fontSize: 12.5,
-                        color: cream.withAlpha(200),
+                        color: Color(0xFF64748B),
                         fontWeight: FontWeight.w500,
                       ),
                       overflow: TextOverflow.ellipsis,
@@ -291,24 +266,24 @@ class _GuestProfileScreenState extends State<GuestProfileScreen> {
                     Row(
                       children: [
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3.5),
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                           decoration: BoxDecoration(
-                            color: gold.withAlpha(40),
-                            borderRadius: BorderRadius.circular(20),
-                            border: Border.all(color: gold, width: 1.2),
+                            color: const Color(0xFFF1F5F9),
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: cardBorder),
                           ),
                           child: const Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(Icons.verified_rounded, size: 12, color: gold),
+                              Icon(Icons.person_outline_rounded, size: 12, color: navy),
                               SizedBox(width: 4),
                               Text(
-                                'GUEST ACCOUNT',
+                                'USER ACCOUNT',
                                 style: TextStyle(
                                   fontSize: 9.5,
-                                  fontWeight: FontWeight.w800,
-                                  color: gold,
-                                  letterSpacing: 0.5,
+                                  fontWeight: FontWeight.w700,
+                                  color: navy,
+                                  letterSpacing: 0.4,
                                 ),
                               ),
                             ],
@@ -316,18 +291,18 @@ class _GuestProfileScreenState extends State<GuestProfileScreen> {
                         ),
                         const SizedBox(width: 8),
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3.5),
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                           decoration: BoxDecoration(
-                            color: emerald.withAlpha(35),
-                            borderRadius: BorderRadius.circular(20),
-                            border: Border.all(color: emerald.withAlpha(80)),
+                            color: const Color(0xFFECFDF5),
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: const Color(0xFFA7F3D0)),
                           ),
                           child: const Text(
                             'VERIFIED',
                             style: TextStyle(
                               fontSize: 9.5,
-                              fontWeight: FontWeight.w800,
-                              color: Color(0xFF6EE7B7),
+                              fontWeight: FontWeight.w700,
+                              color: Color(0xFF047857),
                               letterSpacing: 0.4,
                             ),
                           ),
@@ -350,30 +325,30 @@ class _GuestProfileScreenState extends State<GuestProfileScreen> {
             },
             borderRadius: BorderRadius.circular(12),
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
               decoration: BoxDecoration(
-                color: white.withAlpha(15),
+                color: const Color(0xFFF8FAFC),
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: white.withAlpha(30)),
+                border: Border.all(color: cardBorder),
               ),
               child: const Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Row(
                     children: [
-                      Icon(Icons.manage_accounts_rounded, color: gold, size: 18),
+                      Icon(Icons.manage_accounts_rounded, color: navy, size: 18),
                       SizedBox(width: 8),
                       Text(
                         'Edit Personal & Contact Info',
                         style: TextStyle(
-                          color: white,
+                          color: navy,
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
                     ],
                   ),
-                  Icon(Icons.arrow_forward_ios_rounded, color: gold, size: 13),
+                  Icon(Icons.arrow_forward_ios_rounded, color: Color(0xFF64748B), size: 13),
                 ],
               ),
             ),
@@ -623,37 +598,30 @@ class _GuestProfileScreenState extends State<GuestProfileScreen> {
     return Container(
       decoration: BoxDecoration(
         color: white,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(14),
         border: Border.all(color: cardBorder),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withAlpha(6),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
       ),
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(14),
           onTap: () {
             Navigator.of(context).push(
               MaterialPageRoute(builder: (_) => const GuestSettingsScreen()),
             );
           },
           child: Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
             child: Row(
               children: [
                 Container(
-                  width: 44,
-                  height: 44,
+                  width: 40,
+                  height: 40,
                   decoration: BoxDecoration(
-                    color: purpleBg,
-                    borderRadius: BorderRadius.circular(12),
+                    color: const Color(0xFFF1F5F9),
+                    borderRadius: BorderRadius.circular(10),
                   ),
-                  child: const Icon(Icons.settings_outlined, color: purple, size: 22),
+                  child: const Icon(Icons.settings_outlined, color: navy, size: 20),
                 ),
                 const SizedBox(width: 14),
                 const Expanded(
@@ -663,32 +631,28 @@ class _GuestProfileScreenState extends State<GuestProfileScreen> {
                       Text(
                         'Settings & Preferences',
                         style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w800,
+                          fontSize: 14.5,
+                          fontWeight: FontWeight.w700,
                           color: navy,
-                          letterSpacing: -0.2,
+                          letterSpacing: -0.1,
                         ),
                       ),
                       SizedBox(height: 2),
                       Text(
-                        'Notifications, Security, Currency & Policies',
+                        'Notifications, security, and preferences',
                         style: TextStyle(
                           fontSize: 12,
-                          color: muted,
-                          fontWeight: FontWeight.w500,
+                          color: Color(0xFF64748B),
+                          fontWeight: FontWeight.w400,
                         ),
                       ),
                     ],
                   ),
                 ),
-                Container(
-                  padding: const EdgeInsets.all(6),
-                  decoration: BoxDecoration(
-                    color: background,
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: cardBorder),
-                  ),
-                  child: const Icon(Icons.chevron_right_rounded, color: purple, size: 20),
+                const Icon(
+                  Icons.chevron_right_rounded,
+                  color: Color(0xFF94A3B8),
+                  size: 22,
                 ),
               ],
             ),
@@ -712,7 +676,7 @@ class _GuestProfileScreenState extends State<GuestProfileScreen> {
       ),
       icon: const Icon(Icons.logout_rounded, size: 18, color: ruby),
       label: const Text(
-        'Sign Out of Guest Account',
+        'Sign Out',
         style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14, color: ruby),
       ),
       onPressed: () => _confirmSignOut(context, authProvider),
@@ -732,7 +696,7 @@ class _GuestProfileScreenState extends State<GuestProfileScreen> {
           ],
         ),
         content: const Text(
-          'Are you sure you want to sign out from your Hour Stay guest account on this device?',
+          'Are you sure you want to sign out from your Hour Stay account on this device?',
           style: TextStyle(fontSize: 13.5, color: Color(0xFF475569)),
         ),
         actions: [

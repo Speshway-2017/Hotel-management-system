@@ -2,6 +2,7 @@ import express from 'express';
 import mongoose from 'mongoose';
 import crypto from 'crypto';
 import { protect, authorize, checkPropertyStatus, checkPropertyAccess, clearUserCache } from '../middleware/auth.middleware.js';
+import { dashboardRateLimiter } from '../middleware/security.middleware.js';
 import { sendSuccess, sendError } from '../utils/response.js';
 import Property from '../models/property.model.js';
 import Booking from '../models/booking.model.js';
@@ -37,6 +38,7 @@ import { sendAccountCreatedEmail } from '../services/email.service.js';
 const router = express.Router();
 
 router.use(protect);
+router.use(dashboardRateLimiter);
 router.use(authorize('super-admin', 'admin', 'manager', 'receptionist'));
 
 const logAction = async (user, action, entity, req) => {

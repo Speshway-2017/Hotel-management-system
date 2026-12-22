@@ -5,6 +5,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { LoaderDataContext } from "@/utils/tanstack-router-mock";
 import { AuthLayout } from "./layouts/AuthLayout";
 import { authService } from "./services/auth";
+import { DashboardSecurityProvider } from "./components/common/DashboardSecurityProvider";
 
 // Import Public Pages
 import { Route as Home } from "./pages/Home";
@@ -357,6 +358,7 @@ export default function App() {
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
         <ScrollManager />
+        <DashboardSecurityProvider>
         <React.Suspense fallback={<div className="min-h-screen flex items-center justify-center bg-slate-50"><div className="size-8 animate-spin rounded-full border-2 border-slate-300 border-t-[#0D1B2A]" /></div>}>
         <Routes>
           {/* Public Stays Routes */}
@@ -581,8 +583,10 @@ export default function App() {
             <Route path="/super-admin/coupons/view/:id" element={<RouteWrapper routeObj={SuperAdminViewCoupon} />} />
             <Route path="/super-admin/profile" element={<RouteWrapper routeObj={SuperAdminProfile} />} />
           </Route>
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
         </React.Suspense>
+        </DashboardSecurityProvider>
         <Toaster />
       </BrowserRouter>
     </QueryClientProvider>

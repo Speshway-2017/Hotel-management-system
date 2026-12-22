@@ -297,6 +297,21 @@ export const paymentRateLimiter = rateLimit({
   },
 });
 
+export const dashboardRateLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: Number(process.env.RATE_LIMIT_DASHBOARD_MAX || 120),
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: (req) => {
+    const userId = req.user?._id || req.user?.id || req.authPayload?.id;
+    return userId ? `user:${String(userId)}` : `ip:${req.ip || 'unknown'}`;
+  },
+  message: {
+    success: false,
+    message: 'Too many dashboard requests. Please wait a moment and try again.',
+  },
+});
+
 export default {
   getAllowedOrigins,
   isOriginAllowed,
@@ -307,5 +322,6 @@ export default {
   authRateLimiter,
   otpRateLimiter,
   paymentRateLimiter,
+  dashboardRateLimiter,
 };
 
