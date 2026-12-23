@@ -84,14 +84,19 @@ class _GuestPaymentsScreenState extends State<GuestPaymentsScreen> {
     }).toList();
 
     return Scaffold(
-      backgroundColor: background,
+      backgroundColor: const Color(0xFFF8FAFC),
       appBar: AppBar(
-        backgroundColor: navy,
+        backgroundColor: white,
         elevation: 0,
+        centerTitle: false,
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,
+        bottom: const PreferredSize(
+          preferredSize: Size.fromHeight(1),
+          child: Divider(height: 1, color: Color(0xFFE5E7EB)),
+        ),
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: gold, size: 20),
+          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: navy, size: 19),
           onPressed: () {
             if (widget.onNavigateTab != null) {
               widget.onNavigateTab!(2);
@@ -103,15 +108,16 @@ class _GuestPaymentsScreenState extends State<GuestPaymentsScreen> {
         title: const Text(
           'Payments & Invoices',
           style: TextStyle(
-            color: cream,
+            color: navy,
             fontSize: 17,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w700,
+            letterSpacing: -0.2,
           ),
         ),
       ),
       body: RefreshIndicator(
-        color: gold,
-        backgroundColor: navy,
+        color: navy,
+        backgroundColor: white,
         onRefresh: () => context.read<GuestPaymentProvider>().fetchPayments(),
         child: CustomScrollView(
           physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
@@ -190,20 +196,16 @@ class _GuestPaymentsScreenState extends State<GuestPaymentsScreen> {
   }) {
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 16, 16, 12),
-      padding: const EdgeInsets.all(18),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [navy, navyLight],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: gold.withAlpha(80), width: 1.2),
+        color: white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0xFFE5E7EB)),
         boxShadow: [
           BoxShadow(
-            color: navy.withAlpha(100),
-            blurRadius: 16,
-            offset: const Offset(0, 6),
+            color: Colors.black.withAlpha(6),
+            blurRadius: 10,
+            offset: const Offset(0, 2),
           ),
         ],
       ),
@@ -214,121 +216,82 @@ class _GuestPaymentsScreenState extends State<GuestPaymentsScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Expanded(
-                child: Row(
+              const Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Container(
-                      width: 38,
-                      height: 38,
-                      decoration: BoxDecoration(
-                        color: gold.withAlpha(40),
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: gold, width: 1),
-                      ),
-                      child: const Icon(
-                        Icons.account_balance_wallet_rounded,
-                        color: gold,
-                        size: 20,
+                    Text(
+                      'Payment Summary',
+                      style: TextStyle(
+                        fontSize: 15.5,
+                        fontWeight: FontWeight.w700,
+                        color: navy,
+                        letterSpacing: -0.2,
                       ),
                     ),
-                    const SizedBox(width: 10),
-                    const Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Payment Summary',
-                            style: TextStyle(
-                              fontSize: 16.5,
-                              fontWeight: FontWeight.w800,
-                              color: cream,
-                              letterSpacing: -0.2,
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          Text(
-                            'Live verified billing ledger',
-                            style: TextStyle(
-                              fontSize: 11,
-                              color: Color(0xB3FFF7E6),
-                              fontWeight: FontWeight.w500,
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ],
+                    SizedBox(height: 2),
+                    Text(
+                      'Live billing ledger',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: Color(0xFF64748B),
                       ),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(width: 8),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                 decoration: BoxDecoration(
-                  color: white.withAlpha(25),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: white.withAlpha(40)),
+                  color: const Color(0xFFF3F4F6),
+                  borderRadius: BorderRadius.circular(20),
                 ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(Icons.receipt_long_rounded, color: gold, size: 13),
-                    const SizedBox(width: 4),
-                    Text(
-                      '$totalTransactions Txns',
-                      style: const TextStyle(
-                        color: cream,
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ],
+                child: Text(
+                  '$totalTransactions Txns',
+                  style: const TextStyle(
+                    color: Color(0xFF334155),
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 14),
 
-          // 3 KPI Cards
+          // 3 Light KPI Cards
           Row(
             children: [
-              // 1. Total Paid
               Expanded(
                 child: _buildKpiCard(
-                  title: 'Total Paid',
+                  title: 'Paid',
                   amount: totalPaid,
-                  icon: Icons.check_circle_rounded,
-                  iconColor: emerald,
-                  bgColor: emerald.withAlpha(25),
-                  borderColor: emerald.withAlpha(80),
+                  icon: Icons.check_circle_outline_rounded,
+                  iconColor: const Color(0xFF059669),
+                  bgColor: const Color(0xFFF0FDF4),
+                  borderColor: const Color(0xFFBBF7D0),
                 ),
               ),
               const SizedBox(width: 8),
-
-              // 2. Pending Amount
               Expanded(
                 child: _buildKpiCard(
-                  title: 'Pending Due',
+                  title: 'Pending',
                   amount: pendingAmount,
-                  icon: Icons.hourglass_top_rounded,
-                  iconColor: amber,
-                  bgColor: amber.withAlpha(25),
-                  borderColor: amber.withAlpha(80),
+                  icon: Icons.schedule_rounded,
+                  iconColor: const Color(0xFFD97706),
+                  bgColor: const Color(0xFFFFFBEB),
+                  borderColor: const Color(0xFFFDE68A),
                 ),
               ),
               const SizedBox(width: 8),
-
-              // 3. Refunded Amount
               Expanded(
                 child: _buildKpiCard(
                   title: 'Refunded',
                   amount: refundedAmount,
-                  icon: Icons.currency_exchange_rounded,
-                  iconColor: gold,
-                  bgColor: purple.withAlpha(50),
-                  borderColor: purpleLight.withAlpha(100),
+                  icon: Icons.replay_rounded,
+                  iconColor: const Color(0xFF475569),
+                  bgColor: const Color(0xFFF8FAFC),
+                  borderColor: const Color(0xFFE2E8F0),
                 ),
               ),
             ],
@@ -350,7 +313,7 @@ class _GuestPaymentsScreenState extends State<GuestPaymentsScreen> {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
       decoration: BoxDecoration(
         color: bgColor,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(12),
         border: Border.all(color: borderColor, width: 1),
       ),
       child: Column(
@@ -358,14 +321,14 @@ class _GuestPaymentsScreenState extends State<GuestPaymentsScreen> {
         children: [
           Row(
             children: [
-              Icon(icon, size: 14, color: iconColor),
+              Icon(icon, size: 13, color: iconColor),
               const SizedBox(width: 4),
               Expanded(
                 child: Text(
                   title,
                   style: const TextStyle(
-                    color: Color(0xCCFFF7E6),
-                    fontSize: 10.5,
+                    color: Color(0xFF475569),
+                    fontSize: 11,
                     fontWeight: FontWeight.w600,
                   ),
                   maxLines: 1,
@@ -381,8 +344,8 @@ class _GuestPaymentsScreenState extends State<GuestPaymentsScreen> {
             child: Text(
               Formatters.currency(amount),
               style: const TextStyle(
-                color: white,
-                fontSize: 15,
+                color: navy,
+                fontSize: 15.5,
                 fontWeight: FontWeight.w800,
                 letterSpacing: -0.3,
               ),

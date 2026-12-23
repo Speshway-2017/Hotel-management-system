@@ -37,7 +37,7 @@ class ApiEndpoints {
     if (kIsWeb) {
       return 'http://localhost:$localPort/api';
     } else if (Platform.isAndroid) {
-      return devBaseUrl;
+      return 'http://127.0.0.1:$localPort/api';
     } else if (Platform.isWindows || Platform.isLinux || Platform.isMacOS) {
       return 'http://127.0.0.1:$localPort/api';
     } else {

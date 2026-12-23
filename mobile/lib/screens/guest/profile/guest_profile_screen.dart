@@ -48,14 +48,19 @@ class _GuestProfileScreenState extends State<GuestProfileScreen> {
         : bookingProvider.bookings.fold<double>(0.0, (sum, b) => sum + b.totalAmount);
 
     return Scaffold(
-      backgroundColor: background,
+      backgroundColor: const Color(0xFFF8FAFC),
       appBar: AppBar(
-        backgroundColor: navy,
+        backgroundColor: white,
         elevation: 0,
+        centerTitle: false,
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,
+        bottom: const PreferredSize(
+          preferredSize: Size.fromHeight(1),
+          child: Divider(height: 1, color: Color(0xFFE5E7EB)),
+        ),
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: gold, size: 20),
+          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: navy, size: 19),
           onPressed: () {
             if (widget.onNavigateTab != null) {
               widget.onNavigateTab!(2);
@@ -67,14 +72,15 @@ class _GuestProfileScreenState extends State<GuestProfileScreen> {
         title: const Text(
           'My Profile',
           style: TextStyle(
-            color: cream,
+            color: navy,
             fontSize: 17,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w700,
+            letterSpacing: -0.2,
           ),
         ),
       ),
       body: RefreshIndicator(
-        color: purple,
+        color: navy,
         backgroundColor: white,
         onRefresh: () async {
           if (authProvider.user != null) {

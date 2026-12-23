@@ -26,6 +26,7 @@ class GuestLayout extends StatefulWidget {
 
 class _GuestLayoutState extends State<GuestLayout> {
   int _currentIndex = 2; // Default to Home screen
+  final Set<int> _initializedTabs = {2}; // Lazy-load other tabs on first visit
 
   @override
   void initState() {
@@ -35,14 +36,19 @@ class _GuestLayoutState extends State<GuestLayout> {
     });
   }
 
+  void _switchTab(int index) {
+    setState(() {
+      _initializedTabs.add(index);
+      _currentIndex = index;
+    });
+  }
+
   void _loadData() {
     final user = context.read<AuthProvider>().user;
     if (user != null) {
+      // Only fetch what the Home tab needs on startup; other tabs lazy-load on visit
       context.read<AuthProvider>().refreshProfile();
       context.read<GuestBookingProvider>().fetchDashboardData(silent: true);
-      context.read<GuestFolioProvider>().fetchMyFolios();
-      context.read<GuestPaymentProvider>().fetchPayments(silent: true);
-      context.read<GuestFeedbackProvider>().fetchMyFeedbacks();
       context.read<GuestNotificationProvider>().fetchNotifications();
     }
     context.read<RoomProvider>().fetchAll(silent: true);
@@ -72,21 +78,19 @@ class _GuestLayoutState extends State<GuestLayout> {
         : 'Guest Mode';
 
     final screens = [
-      GuestBookingsScreen(
-        onNavigateTab: (index) => setState(() => _currentIndex = index),
-      ),
-      GuestSearchScreen(
-        onNavigateTab: (index) => setState(() => _currentIndex = index),
-      ),
-      GuestHomeScreen(
-        onNavigateTab: (index) => setState(() => _currentIndex = index),
-      ),
-      GuestPaymentsScreen(
-        onNavigateTab: (index) => setState(() => _currentIndex = index),
-      ),
-      GuestProfileScreen(
-        onNavigateTab: (index) => setState(() => _currentIndex = index),
-      ),
+      _initializedTabs.contains(0)
+          ? GuestBookingsScreen(onNavigateTab: _switchTab)
+          : const SizedBox.shrink(),
+      _initializedTabs.contains(1)
+          ? GuestSearchScreen(onNavigateTab: _switchTab)
+          : const SizedBox.shrink(),
+      GuestHomeScreen(onNavigateTab: _switchTab),
+      _initializedTabs.contains(3)
+          ? GuestPaymentsScreen(onNavigateTab: _switchTab)
+          : const SizedBox.shrink(),
+      _initializedTabs.contains(4)
+          ? GuestProfileScreen(onNavigateTab: _switchTab)
+          : const SizedBox.shrink(),
     ];
 
     return Scaffold(
@@ -227,7 +231,7 @@ class _GuestLayoutState extends State<GuestLayout> {
                   return;
                 }
 
-                setState(() => _currentIndex = index);
+                _switchTab(index);
                 if (index == 0) {
                   context.read<GuestBookingProvider>().fetchMyBookings(silent: true);
                 } else if (index == 1) {

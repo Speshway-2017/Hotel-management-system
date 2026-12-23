@@ -65,7 +65,7 @@ class _GuestNotificationsScreenState extends State<GuestNotificationsScreen> {
     final isInitialLoading = provider.isLoading && allNotifications.isEmpty;
 
     return Scaffold(
-      backgroundColor: background,
+      backgroundColor: const Color(0xFFF8FAFC),
       appBar: _buildAppBar(context, provider),
       body: Column(
         children: [
@@ -75,7 +75,7 @@ class _GuestNotificationsScreenState extends State<GuestNotificationsScreen> {
           // Main Notifications List / States
           Expanded(
             child: RefreshIndicator(
-              color: purple,
+              color: navy,
               backgroundColor: white,
               onRefresh: () => provider.fetchNotifications(),
               child: !isAuthenticated
@@ -112,20 +112,25 @@ class _GuestNotificationsScreenState extends State<GuestNotificationsScreen> {
     final unreadCount = provider.unreadCount;
 
     return AppBar(
-      backgroundColor: navy,
+      backgroundColor: white,
       elevation: 0,
+      surfaceTintColor: Colors.transparent,
       scrolledUnderElevation: 0,
       centerTitle: false,
+      bottom: const PreferredSize(
+        preferredSize: Size.fromHeight(1),
+        child: Divider(height: 1, color: Color(0xFFE5E7EB)),
+      ),
       leading: IconButton(
-        icon: const Icon(Icons.arrow_back_ios_new_rounded, color: gold, size: 20),
+        icon: const Icon(Icons.arrow_back_ios_new_rounded, color: navy, size: 19),
         onPressed: () => Navigator.of(context).maybePop(),
       ),
       title: const Text(
         'Notifications',
         style: TextStyle(
-          color: white,
-          fontSize: 16,
-          fontWeight: FontWeight.w800,
+          color: navy,
+          fontSize: 17,
+          fontWeight: FontWeight.w700,
           letterSpacing: -0.2,
         ),
       ),
@@ -133,16 +138,16 @@ class _GuestNotificationsScreenState extends State<GuestNotificationsScreen> {
         if (unreadCount > 0)
           TextButton.icon(
             style: TextButton.styleFrom(
-              foregroundColor: gold,
+              foregroundColor: navy,
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
             ),
-            icon: const Icon(Icons.done_all_rounded, size: 16, color: gold),
+            icon: const Icon(Icons.done_all_rounded, size: 16, color: navy),
             label: const Text(
               'Read All',
               style: TextStyle(
                 fontSize: 12.5,
-                fontWeight: FontWeight.w700,
-                color: gold,
+                fontWeight: FontWeight.w600,
+                color: navy,
               ),
             ),
             onPressed: () {

@@ -297,7 +297,7 @@ class _GuestSearchScreenState extends State<GuestSearchScreen> {
           ? room.copyWith(images: {...room.images, ...allVariantImages}.toList())
           : (allVariantImages.isNotEmpty
               ? room.copyWith(images: allVariantImages)
-              : room.copyWith(images: RoomModel.getCategoryDefaultImages(room.category)));
+              : room);
 
       if (!uniqueMap.containsKey(key)) {
         uniqueMap[key] = roomWithImages;
@@ -384,15 +384,19 @@ class _GuestSearchScreenState extends State<GuestSearchScreen> {
     final filtered = _deduplicatedRooms;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF6F7F9),
+      backgroundColor: const Color(0xFFF8FAFC),
       appBar: AppBar(
-        backgroundColor: navy,
+        backgroundColor: white,
         elevation: 0,
         centerTitle: false,
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,
+        bottom: const PreferredSize(
+          preferredSize: Size.fromHeight(1),
+          child: Divider(height: 1, color: Color(0xFFE5E7EB)),
+        ),
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: white, size: 19),
+          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: navy, size: 19),
           onPressed: () {
             if (widget.onNavigateTab != null) {
               widget.onNavigateTab!(2);
@@ -404,7 +408,7 @@ class _GuestSearchScreenState extends State<GuestSearchScreen> {
         title: const Text(
           'Search & Explore',
           style: TextStyle(
-            color: white,
+            color: navy,
             fontSize: 17,
             fontWeight: FontWeight.w700,
             letterSpacing: -0.2,
@@ -564,7 +568,7 @@ class _GuestSearchScreenState extends State<GuestSearchScreen> {
                         color: navy,
                       ),
                       decoration: InputDecoration(
-                        hintText: 'Search city, hotel, room...',
+                        hintText: 'Search rooms, city...',
                         hintStyle: const TextStyle(
                           color: Color(0xFF94A3B8),
                           fontSize: 13.5,
@@ -591,6 +595,52 @@ class _GuestSearchScreenState extends State<GuestSearchScreen> {
                 // 2. Filter Button beside Search Bar
                 _buildSearchFilterButton(),
               ],
+            ),
+          ),
+
+          // Quick Category Chips (single-tap filtering)
+          const SizedBox(height: 12),
+          SizedBox(
+            height: 34,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              itemCount: _categoriesList.length,
+              separatorBuilder: (_, _) => const SizedBox(width: 8),
+              itemBuilder: (context, index) {
+                final cat = _categoriesList[index];
+                final key = cat['key'] as String;
+                final label = key == 'all'
+                    ? 'All'
+                    : (cat['label'] as String)
+                        .replaceAll(' Room', '')
+                        .replaceAll(' Suite', '');
+                final isSelected = _selectedCategory == key;
+
+                return GestureDetector(
+                  onTap: () => setState(() => _selectedCategory = key),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 160),
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: isSelected ? navy : const Color(0xFFF3F4F6),
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(
+                        color: isSelected ? navy : const Color(0xFFE5E7EB),
+                      ),
+                    ),
+                    child: Text(
+                      label,
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+                        color: isSelected ? white : const Color(0xFF475569),
+                      ),
+                    ),
+                  ),
+                );
+              },
             ),
           ),
 
@@ -1323,13 +1373,12 @@ class _GuestSearchScreenState extends State<GuestSearchScreen> {
   }
 
   Widget _buildRoomHeroImage(RoomModel room) {
-    // Gather all candidate image URLs for this room
+    // Gather only image URLs returned by the backend/database for this room
     final candidateImages = [
       ...room.images,
       ..._rooms
           .where((r) => r.propertyId == room.propertyId && r.roomNumber == room.roomNumber)
           .expand((r) => r.images),
-      ...RoomModel.getCategoryDefaultImages(room.category),
     ].map((img) => ApiEndpoints.resolveImageUrl(img)).where((img) => img.trim().isNotEmpty).toSet().toList();
 
     return _buildRobustRoomImage(candidateImages, room, 0);
@@ -1380,28 +1429,8 @@ class _GuestSearchScreenState extends State<GuestSearchScreen> {
     return _buildRobustRoomImage(urls, room, index + 1);
   }
 
-  String _getLocalFallbackAsset(String category) {
-    final c = category.toLowerCase();
-    if (c.contains('suite') || c.contains('penthouse')) {
-      return 'assets/palace_udaipur.png';
-    }
-    if (c.contains('deluxe')) {
-      return 'assets/resort_jaipur.png';
-    }
-    if (c.contains('executive')) {
-      return 'assets/beach_goa.png';
-    }
-    return 'assets/retreat_kerala.png';
-  }
-
   Widget _buildFallbackImageGradient(RoomModel room) {
-    return Image.asset(
-      _getLocalFallbackAsset(room.category),
-      height: 170,
-      width: double.infinity,
-      fit: BoxFit.cover,
-      errorBuilder: (_, _, _) => _buildPlainGradientBox(room),
-    );
+    return _buildPlainGradientBox(room);
   }
 
   Widget _buildPlainGradientBox(RoomModel room) {

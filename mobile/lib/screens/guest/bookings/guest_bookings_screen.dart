@@ -191,14 +191,19 @@ class _GuestBookingsScreenState extends State<GuestBookingsScreen> {
     final isInitialLoading = bookingProvider.isLoading && allBookings.isEmpty;
 
     return Scaffold(
-      backgroundColor: background,
+      backgroundColor: const Color(0xFFF8FAFC),
       appBar: AppBar(
-        backgroundColor: navy,
+        backgroundColor: white,
         elevation: 0,
+        centerTitle: false,
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,
+        bottom: const PreferredSize(
+          preferredSize: Size.fromHeight(1),
+          child: Divider(height: 1, color: Color(0xFFE5E7EB)),
+        ),
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: gold, size: 20),
+          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: navy, size: 19),
           onPressed: () {
             if (widget.onNavigateTab != null) {
               widget.onNavigateTab!(2);
@@ -210,56 +215,36 @@ class _GuestBookingsScreenState extends State<GuestBookingsScreen> {
         title: const Text(
           'My Bookings',
           style: TextStyle(
-            color: cream,
+            color: navy,
             fontSize: 17,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w700,
+            letterSpacing: -0.2,
           ),
         ),
       ),
       floatingActionButton: Padding(
         padding: const EdgeInsets.only(bottom: 76),
-        child: Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(20),
-            boxShadow: [
-              BoxShadow(
-                color: navy.withAlpha(90),
-                blurRadius: 14,
-                offset: const Offset(0, 4),
-              ),
-            ],
+        child: FloatingActionButton.extended(
+          backgroundColor: navy,
+          foregroundColor: white,
+          elevation: 3,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
           ),
-          child: FloatingActionButton.extended(
-            backgroundColor: navy,
-            foregroundColor: white,
-            elevation: 0,
-            highlightElevation: 2,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(20),
-              side: const BorderSide(color: Color(0xFFF5C06A), width: 1.5),
+          icon: const Icon(Icons.add_rounded, size: 20, color: white),
+          label: const Text(
+            'Book Now',
+            style: TextStyle(
+              color: white,
+              fontSize: 13.5,
+              fontWeight: FontWeight.w600,
             ),
-            icon: const Icon(Icons.add_circle_rounded, size: 20, color: gold),
-            label: const Row(
-              children: [
-                Text(
-                  'Book Now',
-                  style: TextStyle(
-                    color: white,
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 0.3,
-                  ),
-                ),
-                SizedBox(width: 4),
-                Icon(Icons.arrow_forward_ios_rounded, size: 11, color: gold),
-              ],
-            ),
-            onPressed: () => _navigateToSearch(context),
           ),
+          onPressed: () => _navigateToSearch(context),
         ),
       ),
       body: RefreshIndicator(
-        color: purple,
+        color: navy,
         backgroundColor: white,
         onRefresh: () => bookingProvider.fetchMyBookings(),
         child: CustomScrollView(
@@ -352,9 +337,9 @@ class _GuestBookingsScreenState extends State<GuestBookingsScreen> {
     return Container(
       decoration: const BoxDecoration(
         color: white,
-        border: Border(bottom: BorderSide(color: cardBorder, width: 1)),
+        border: Border(bottom: BorderSide(color: Color(0xFFE5E7EB), width: 1)),
       ),
-      padding: const EdgeInsets.fromLTRB(0, 14, 0, 12),
+      padding: const EdgeInsets.fromLTRB(0, 14, 0, 14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -366,22 +351,22 @@ class _GuestBookingsScreenState extends State<GuestBookingsScreen> {
                 // 1. Search Bar
                 Expanded(
                   child: Container(
-                    height: 42,
+                    height: 46,
                     decoration: BoxDecoration(
-                      color: background,
+                      color: const Color(0xFFF3F4F6),
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: cardBorder),
+                      border: Border.all(color: const Color(0xFFE5E7EB)),
                     ),
                     child: TextField(
                       controller: _searchController,
-                      style: const TextStyle(fontSize: 13, color: navy, fontWeight: FontWeight.w500),
+                      style: const TextStyle(fontSize: 14, color: navy, fontWeight: FontWeight.w500),
                       decoration: InputDecoration(
-                        hintText: 'Search by ID, hotel, room...',
-                        hintStyle: const TextStyle(fontSize: 12.5, color: muted),
-                        prefixIcon: const Icon(Icons.search_rounded, color: muted, size: 18),
+                        hintText: 'Search ID, hotel, room...',
+                        hintStyle: const TextStyle(fontSize: 13.5, color: Color(0xFF94A3B8), fontWeight: FontWeight.w400),
+                        prefixIcon: const Icon(Icons.search_rounded, color: Color(0xFF64748B), size: 20),
                         suffixIcon: _searchQuery.isNotEmpty
                             ? IconButton(
-                                icon: const Icon(Icons.clear_rounded, size: 16, color: muted),
+                                icon: const Icon(Icons.close_rounded, size: 17, color: Color(0xFF64748B)),
                                 onPressed: () {
                                   setState(() {
                                     _searchController.clear();
@@ -391,7 +376,7 @@ class _GuestBookingsScreenState extends State<GuestBookingsScreen> {
                               )
                             : null,
                         border: InputBorder.none,
-                        contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
                       ),
                       onChanged: (val) {
                         setState(() => _searchQuery = val);
@@ -399,11 +384,54 @@ class _GuestBookingsScreenState extends State<GuestBookingsScreen> {
                     ),
                   ),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: 10),
 
                 // 2. Filter Dropdown Button beside Search Bar
                 _buildBookingsFilterButton(filters),
               ],
+            ),
+          ),
+
+          // Quick Status Chips
+          const SizedBox(height: 12),
+          SizedBox(
+            height: 34,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              itemCount: filters.length,
+              separatorBuilder: (_, _) => const SizedBox(width: 8),
+              itemBuilder: (context, index) {
+                final f = filters[index];
+                final key = f['key'] as String;
+                final shortLabel = f['shortLabel'] as String;
+                final count = f['count'] as int;
+                final isSel = _selectedFilter == key;
+
+                return GestureDetector(
+                  onTap: () => setState(() => _selectedFilter = key),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 160),
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: isSel ? navy : const Color(0xFFF3F4F6),
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(
+                        color: isSel ? navy : const Color(0xFFE5E7EB),
+                      ),
+                    ),
+                    child: Text(
+                      count > 0 ? '$shortLabel ($count)' : shortLabel,
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: isSel ? FontWeight.w600 : FontWeight.w500,
+                        color: isSel ? white : const Color(0xFF475569),
+                      ),
+                    ),
+                  ),
+                );
+              },
             ),
           ),
 
