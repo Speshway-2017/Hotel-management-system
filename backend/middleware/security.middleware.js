@@ -1,5 +1,5 @@
 import helmet from 'helmet';
-import rateLimit from 'express-rate-limit';
+import rateLimit, { ipKeyGenerator } from 'express-rate-limit';
 import crypto from 'crypto';
 
 /**
@@ -304,7 +304,7 @@ export const dashboardRateLimiter = rateLimit({
   legacyHeaders: false,
   keyGenerator: (req) => {
     const userId = req.user?._id || req.user?.id || req.authPayload?.id;
-    return userId ? `user:${String(userId)}` : `ip:${req.ip || 'unknown'}`;
+    return userId ? `user:${String(userId)}` : `ip:${ipKeyGenerator(req.ip || 'unknown')}`;
   },
   message: {
     success: false,

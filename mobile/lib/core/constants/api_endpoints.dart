@@ -3,7 +3,7 @@ import 'package:flutter/foundation.dart';
 
 class ApiEndpoints {
   // Local PC network configuration for physical device testing
-  static const String localHostIp = '10.50.73.45';
+  static const String localHostIp = '10.50.65.47';
   static const String localPort = '5000';
 
   // Environment URLs
@@ -18,7 +18,7 @@ class ApiEndpoints {
   // - false -> Local PC backend server (same Wi-Fi network)
   static const bool useProduction = bool.fromEnvironment(
     'USE_PRODUCTION',
-    defaultValue: false,
+    defaultValue: true,
   );
 
   // Build mode awareness (true in release builds OR when useProduction = true)
